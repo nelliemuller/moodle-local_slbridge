@@ -1,4 +1,27 @@
 <?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle. If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * SLBridge source file (link.php).
+ *
+ * @package    local_slbridge
+ * @copyright  2026 Nellie Deutsch
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 // SLBridge: Simulator Learning Bridge.
 //
 // Copyright (C) 2026 Nellie Deutsch
@@ -19,8 +42,6 @@
 
 require_once(__DIR__ . '/../../config.php');
 require_once(__DIR__ . '/lib.php');
-require_once(__DIR__ . '/classes/platform.php');
-require_once(__DIR__ . '/classes/avatar_kiosk.php');
 if (!isloggedin() || isguestuser()) {
     $SESSION->wantsurl =
         (new moodle_url('/local/slbridge/link.php'))->out(false);
@@ -42,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' &&
  require_sesskey();
  $DB->delete_records('local_slbridge_chal', ['userid'=>$USER->id]);
  $code = strtoupper(bin2hex(random_bytes(6)));
- $DB->insert_record('local_slbridge_chal', (object)['userid'=>$USER->id,'codehash'=>hash('sha256',$code),'expiresat'=>$now+600,'usedat'=>0,'avataruuid'=>'','avatarname'=>'','objectuuid'=>'']);
+ $DB->insert_record('local_slbridge_chal', (object)['userid'=>$USER->id,'codehash'=>hash('sha256',$code),'expiresat'=>$now+600,'usedat'=>0,'grid'=>'','avataruuid'=>'','avatarname'=>'','objectuuid'=>'']);
 }
 if ($_SERVER['REQUEST_METHOD'] === 'POST' &&
     optional_param('confirm', 0, PARAM_BOOL)) {
@@ -61,7 +82,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' &&
  }
  try {
   [$validplatform, $validgrid] =
-      local_slbridge_platform::normalize(
+      \local_slbridge\platform::normalize(
           (string)$challenge->platform,
           (string)$challenge->grid
       );

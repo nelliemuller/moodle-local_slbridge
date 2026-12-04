@@ -23,13 +23,15 @@ and OpenSimulator virtual worlds.
 
 ## Requirements
 
-* Moodle 5.3.1 development environment.
+* Moodle 5.3.1 or later. This build was tested on Moodle 5.3.1.
 * HTTPS-enabled Moodle installation.
 * Compatible Second Life or OpenSimulator scripting engine.
 * Outbound HTTPS communication from virtual world objects.
 * Support for llHMAC and llJsonGetValue.
 
 Compatibility with earlier Moodle releases has not been verified.
+
+You can install SLBridge and configure its Moodle settings without a virtual world account. Avatar linking and kiosk features require an account in Second Life or on an OpenSimulator grid. The person setting up the kiosk needs permission to place and run the scripted kiosk object there.
 
 ## Installation
 

@@ -1,4 +1,27 @@
 <?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle. If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * SLBridge source file (completion_catalog.php).
+ *
+ * @package    local_slbridge
+ * @copyright  2026 Nellie Deutsch
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 // SLBridge completion-enabled course content catalog.
 // SPDX-License-Identifier: GPL-3.0-or-later.
 
@@ -14,54 +37,4 @@ header('Cache-Control: no-store');
 
 $courseid = required_param('courseid', PARAM_INT);
 
-if ($courseid <= SITEID) {
-    throw new invalid_parameter_exception('Invalid course');
-}
-
-$course = get_course($courseid);
-$coursecontext = context_course::instance($courseid);
-
-$modinfo = get_fast_modinfo($course);
-$completion = new completion_info($course);
-
-$items = [];
-
-foreach ($modinfo->get_cms() as $cm) {
-    if (empty($cm->completion)) {
-        continue;
-    }
-
-    // Do not expose hidden course content through this catalog.
-    if (!$cm->uservisible) {
-        continue;
-    }
-
-    $mode = (int)$cm->completion;
-
-    if ($mode === COMPLETION_TRACKING_MANUAL) {
-        $description = 'Manual completion';
-    } else if ($mode === COMPLETION_TRACKING_AUTOMATIC) {
-        $description = 'Automatic completion using Moodle conditions';
-    } else {
-        continue;
-    }
-
-    $items[] = [
-        'cmid' => (int)$cm->id,
-        'name' => format_string(
-            $cm->name,
-            true,
-            ['context' => context_module::instance($cm->id)]
-        ),
-        'module' => $cm->modname,
-        'completionmode' => $mode,
-        'description' => $description,
-    ];
-}
-
-echo json_encode([
-    'ok' => true,
-    'courseid' => $courseid,
-    'completionenabled' => $completion->is_enabled(),
-    'items' => array_values($items),
-]);
+echo json_encode(\local_slbridge\external\completion_catalog::execute($courseid));

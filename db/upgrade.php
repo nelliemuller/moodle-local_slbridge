@@ -1,4 +1,27 @@
 <?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle. If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * SLBridge source file (db/upgrade.php).
+ *
+ * @package    local_slbridge
+ * @copyright  2026 Nellie Deutsch
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 // SLBridge: Simulator Learning Bridge.
 //
 // Copyright (C) 2026 Nellie Deutsch
@@ -147,7 +170,7 @@ function xmldb_local_slbridge_upgrade($oldversion) {
         $table->add_field('codehash', XMLDB_TYPE_CHAR, '64',
             null, XMLDB_NOTNULL);
         $table->add_field('objectuuid', XMLDB_TYPE_CHAR, '36',
-            null, XMLDB_NOTNULL, null, '');
+            null, XMLDB_NOTNULL);
         $table->add_field('expiresat', XMLDB_TYPE_INTEGER, '10',
             null, XMLDB_NOTNULL);
         $table->add_field('usedat', XMLDB_TYPE_INTEGER, '10',
@@ -228,19 +251,13 @@ function xmldb_local_slbridge_upgrade($oldversion) {
                 $dbman->add_field($table, $platform);
             }
 
-            $grid = new xmldb_field(
-                'grid',
-                XMLDB_TYPE_CHAR,
-                '255',
-                null,
-                XMLDB_NOTNULL,
-                null,
-                ''
-            );
-
+            $grid = new xmldb_field('grid', XMLDB_TYPE_CHAR, '255');
             if (!$dbman->field_exists($table, $grid)) {
                 $dbman->add_field($table, $grid);
             }
+            $DB->set_field_select($tablename, 'grid', '', 'grid IS NULL');
+            $grid->setNotnull(XMLDB_NOTNULL);
+            $dbman->change_field_notnull($table, $grid);
         }
 
         upgrade_plugin_savepoint(
@@ -249,6 +266,29 @@ function xmldb_local_slbridge_upgrade($oldversion) {
             'local',
             'slbridge'
         );
+    }
+
+    if ($oldversion < 2026120400) {
+        $fields = [
+            ['local_slbridge_link', 'grid', '255'],
+            ['local_slbridge_link', 'avatarname', '255'],
+            ['local_slbridge_chal', 'grid', '255'],
+            ['local_slbridge_chal', 'avataruuid', '36'],
+            ['local_slbridge_chal', 'avatarname', '255'],
+            ['local_slbridge_chal', 'objectuuid', '36'],
+            ['local_slbridge_session', 'region', '255'],
+            ['local_slbridge_object', 'grid', '255'],
+            ['local_slbridge_pairing', 'grid', '255'],
+            ['local_slbridge_pairing', 'objectuuid', '36'],
+        ];
+        foreach ($fields as [$tablename, $fieldname, $length]) {
+            $table = new xmldb_table($tablename);
+            $field = new xmldb_field($fieldname, XMLDB_TYPE_CHAR, $length, null, XMLDB_NOTNULL);
+            if ($dbman->field_exists($table, $field)) {
+                $dbman->change_field_default($table, $field);
+            }
+        }
+        upgrade_plugin_savepoint(true, 2026120400, 'local', 'slbridge');
     }
 
     return true;

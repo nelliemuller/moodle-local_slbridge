@@ -1,4 +1,27 @@
 <?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle. If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * SLBridge source file (classes/object_request.php).
+ *
+ * @package    local_slbridge
+ * @copyright  2026 Nellie Deutsch
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 // SLBridge: Simulator Learning Bridge.
 //
 // Copyright (C) 2026 Nellie Deutsch
@@ -17,13 +40,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 
+namespace local_slbridge;
+
 defined('MOODLE_INTERNAL') || die();
 
-require_once(__DIR__ . '/object_auth.php');
-require_once(__DIR__ . '/credential_crypto.php');
-require_once(__DIR__ . '/credential_key.php');
 
-final class local_slbridge_object_request {
+final class object_request {
 
     public static function verify_platform(
         string $platform,
@@ -34,10 +56,9 @@ final class local_slbridge_object_request {
         string $body,
         string $signature
     ): ?object {
-        require_once(__DIR__ . '/platform.php');
 
         [$platform, $grid] =
-            local_slbridge_platform::normalize(
+            \local_slbridge\platform::normalize(
                 $platform,
                 $grid
             );
@@ -83,7 +104,7 @@ final class local_slbridge_object_request {
             return null;
         }
 
-        if (!local_slbridge_object_auth::valid_timestamp(
+        if (!\local_slbridge\object_auth::valid_timestamp(
             $timestamp, time()
         )) {
             return null;
@@ -122,12 +143,12 @@ final class local_slbridge_object_request {
             return null;
         }
 
-        $secret = local_slbridge_credential_crypto::decrypt(
+        $secret = \local_slbridge\credential_crypto::decrypt(
             $object->credentialenc,
-            local_slbridge_credential_key::get()
+            \local_slbridge\credential_key::get()
         );
 
-        if (!local_slbridge_object_auth::verify(
+        if (!\local_slbridge\object_auth::verify(
             $secret,
             $timestamp,
             $nonce,
@@ -138,7 +159,7 @@ final class local_slbridge_object_request {
             return null;
         }
 
-        if (!local_slbridge_object_auth::claim_nonce(
+        if (!\local_slbridge\object_auth::claim_nonce(
             $objectuuid,
             $nonce
         )) {

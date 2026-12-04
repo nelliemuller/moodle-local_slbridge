@@ -1,4 +1,27 @@
 <?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle. If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * SLBridge source file (objectapi/activate.php).
+ *
+ * @package    local_slbridge
+ * @copyright  2026 Nellie Deutsch
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 // SLBridge: Simulator Learning Bridge.
 //
 // Copyright (C) 2026 Nellie Deutsch
@@ -20,13 +43,12 @@
 // SLBridge Object API v2: activation.
 define('NO_DEBUG_DISPLAY', true);
 require_once(__DIR__ . '/../../../config.php');
-require_once(__DIR__ . '/../classes/object_lifecycle.php');
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('Referrer-Policy: no-referrer');
 
-function slbridge_activation_reply(
+function local_slbridge_activation_reply(
     int $status,
     bool $ok,
     string $message
@@ -41,7 +63,7 @@ function slbridge_activation_reply(
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' ||
     !is_https()) {
-    slbridge_activation_reply(
+    local_slbridge_activation_reply(
         400, false, 'HTTPS POST required'
     );
 }
@@ -56,7 +78,7 @@ $claimeduuid = strtolower(trim(
 
 if ($objectuuid === '' || $claimeduuid === '' ||
     !hash_equals($objectuuid, $claimeduuid)) {
-    slbridge_activation_reply(
+    local_slbridge_activation_reply(
         403, false, 'Object identity mismatch'
     );
 }
@@ -65,7 +87,7 @@ if (!preg_match(
     '/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/',
     $objectuuid
 )) {
-    slbridge_activation_reply(
+    local_slbridge_activation_reply(
         403, false, 'Invalid object identity'
     );
 }
@@ -77,7 +99,7 @@ $signature = $_SERVER['HTTP_X_SLBRIDGE_SIGNATURE'] ?? '';
 $body = file_get_contents('php://input');
 
 if ($body !== 'action=activate') {
-    slbridge_activation_reply(
+    local_slbridge_activation_reply(
         400, false, 'Invalid activation request'
     );
 }
@@ -93,7 +115,7 @@ $factory = \core\lock\lock_config::get_lock_factory(
 $lock = $factory->get_lock('activate_' . $ratekey, 5);
 
 if (!$lock) {
-    slbridge_activation_reply(503, false, 'Service busy');
+    local_slbridge_activation_reply(503, false, 'Service busy');
 }
 
 try {
@@ -118,10 +140,10 @@ try {
 }
 
 if ($limited) {
-    slbridge_activation_reply(429, false, 'Too many attempts');
+    local_slbridge_activation_reply(429, false, 'Too many attempts');
 }
 
-$activated = local_slbridge_object_lifecycle::activate(
+$activated = \local_slbridge\object_lifecycle::activate(
     $objectuuid,
     $timestamp,
     $nonce,
@@ -130,11 +152,11 @@ $activated = local_slbridge_object_lifecycle::activate(
 );
 
 if (!$activated) {
-    slbridge_activation_reply(
+    local_slbridge_activation_reply(
         403, false, 'Activation failed'
     );
 }
 
-slbridge_activation_reply(
+local_slbridge_activation_reply(
     200, true, 'Object activated'
 );

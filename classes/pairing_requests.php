@@ -1,4 +1,27 @@
 <?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle. If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * SLBridge source file (classes/pairing_requests.php).
+ *
+ * @package    local_slbridge
+ * @copyright  2026 Nellie Deutsch
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 // SLBridge: Simulator Learning Bridge.
 //
 // Copyright (C) 2026 Nellie Deutsch
@@ -17,12 +40,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 
+namespace local_slbridge;
+
 defined('MOODLE_INTERNAL') || die();
 
-require_once(__DIR__ . '/object_pairing.php');
-require_once(__DIR__ . '/platform.php');
 
-final class local_slbridge_pairing_requests {
+final class pairing_requests {
 
     public static function create(
         int $stationid,
@@ -58,13 +81,12 @@ final class local_slbridge_pairing_requests {
         );
 
         [$platform, $grid] =
-            local_slbridge_platform::normalize(
+            \local_slbridge\platform::normalize(
                 $platform,
                 $grid
             );
 
         // Derive the platform and grid from the station location.
-        require_once(__DIR__ . '/world_location.php');
 
         $stationlocation = $DB->get_field(
             'local_slbridge_station',
@@ -87,7 +109,6 @@ final class local_slbridge_pairing_requests {
         $grid = $location['grid'];
 
 
-        require_once(__DIR__ . '/course_worlds.php');
 
         if (!\local_slbridge\course_worlds::allows(
             (int)$courseid,
@@ -98,8 +119,8 @@ final class local_slbridge_pairing_requests {
             );
         }
 
-        $code = local_slbridge_object_pairing::generate_code();
-        $hash = local_slbridge_object_pairing::hash_code($code);
+        $code = \local_slbridge\object_pairing::generate_code();
+        $hash = \local_slbridge\object_pairing::hash_code($code);
         $now = time();
 
         $DB->insert_record('local_slbridge_pairing', (object)[
@@ -125,7 +146,7 @@ final class local_slbridge_pairing_requests {
         $code = strtoupper(trim($code));
         $objectuuid = strtolower(trim($objectuuid));
 
-        if (!local_slbridge_object_pairing::valid_code($code)) {
+        if (!\local_slbridge\object_pairing::valid_code($code)) {
             return false;
         }
 
@@ -136,7 +157,7 @@ final class local_slbridge_pairing_requests {
             return false;
         }
 
-        $hash = local_slbridge_object_pairing::hash_code($code);
+        $hash = \local_slbridge\object_pairing::hash_code($code);
 
         $lockfactory =
             \core\lock\lock_config::get_lock_factory('local_slbridge');
@@ -220,8 +241,6 @@ final class local_slbridge_pairing_requests {
             }
 
 
-            require_once(__DIR__ . '/world_location.php');
-            require_once(__DIR__ . '/course_worlds.php');
 
             $stationlocation = $DB->get_field(
                 'local_slbridge_station',

@@ -1,4 +1,27 @@
 <?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle. If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * SLBridge source file (classes/admin/kiosk_secret_setting.php).
+ *
+ * @package    local_slbridge
+ * @copyright  2026 Nellie Deutsch
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 // SLBridge: Simulator Learning Bridge.
 // Copyright (C) 2026 Nellie Deutsch.
 // SPDX-License-Identifier: GPL-3.0-or-later.
@@ -23,12 +46,12 @@ class kiosk_secret_setting extends \admin_setting_configpasswordunmask {
         }
 
         if (!$this->validkey($new)) {
-            return 'Please generate a valid 64-character API key.';
+            return \get_string('apikeyinvalidlength', 'local_slbridge');
         }
 
         if ($this->validkey($existing) &&
                 optional_param('slbridge_confirm_replace', 0, PARAM_BOOL) !== 1) {
-            return 'Confirm replacement of the saved API key.';
+            return \get_string('apikeyconfirmreplace', 'local_slbridge');
         }
 
         return parent::write_setting($new);
@@ -53,12 +76,12 @@ class kiosk_secret_setting extends \admin_setting_configpasswordunmask {
 
         if ($saved) {
             $html .= \html_writer::div(
-                'An API key is saved. View or copy it, or replace it when you choose.',
+                \get_string('keysavedhelp', 'local_slbridge'),
                 'alert alert-info'
             );
         } else {
             $html .= \html_writer::div(
-                'No valid API key is configured. Generate your first API key.',
+                \get_string('keymissinghelp', 'local_slbridge'),
                 'alert alert-warning'
             );
         }
@@ -70,7 +93,7 @@ class kiosk_secret_setting extends \admin_setting_configpasswordunmask {
             'value' => $saved ? $existing : '',
             'readonly' => 'readonly',
             'autocomplete' => 'off',
-            'aria-label' => 'API key',
+            'aria-label' => \get_string('apikeylabel', 'local_slbridge'),
         ]);
 
         if (!$readonly) {
@@ -82,7 +105,7 @@ class kiosk_secret_setting extends \admin_setting_configpasswordunmask {
             if ($saved) {
                 $html .= \html_writer::tag(
                     'button',
-                    'View Saved Key',
+                    \get_string('keyview', 'local_slbridge'),
                     [
                         'type' => 'button',
                         'id' => 'slbridge-view-key',
@@ -92,7 +115,7 @@ class kiosk_secret_setting extends \admin_setting_configpasswordunmask {
 
                 $html .= \html_writer::tag(
                     'button',
-                    'Replace API Key',
+                    \get_string('keyreplace', 'local_slbridge'),
                     [
                         'type' => 'button',
                         'id' => 'slbridge-start-replace',
@@ -102,7 +125,7 @@ class kiosk_secret_setting extends \admin_setting_configpasswordunmask {
             } else {
                 $html .= \html_writer::tag(
                     'button',
-                    'Generate API Key',
+                    \get_string('keygenerate', 'local_slbridge'),
                     [
                         'type' => 'button',
                         'id' => 'slbridge-generate',
@@ -113,7 +136,7 @@ class kiosk_secret_setting extends \admin_setting_configpasswordunmask {
 
             $html .= \html_writer::tag(
                 'button',
-                'Copy Key',
+                \get_string('keycopy', 'local_slbridge'),
                 [
                     'type' => 'button',
                     'id' => 'slbridge-copy',
@@ -124,7 +147,7 @@ class kiosk_secret_setting extends \admin_setting_configpasswordunmask {
 
             $html .= \html_writer::tag(
                 'button',
-                'Clear Generated Key',
+                \get_string('keyclear', 'local_slbridge'),
                 [
                     'type' => 'button',
                     'id' => 'slbridge-clear',
@@ -169,7 +192,7 @@ class kiosk_secret_setting extends \admin_setting_configpasswordunmask {
 
                 $html .= \html_writer::tag(
                     'button',
-                    'Generate Replacement Key',
+                    \get_string('keygeneratereplacement', 'local_slbridge'),
                     [
                         'type' => 'button',
                         'id' => 'slbridge-generate',
@@ -179,7 +202,7 @@ class kiosk_secret_setting extends \admin_setting_configpasswordunmask {
 
                 $html .= ' ' . \html_writer::tag(
                     'button',
-                    'Cancel Replacement',
+                    \get_string('keycancelreplacement', 'local_slbridge'),
                     [
                         'type' => 'button',
                         'id' => 'slbridge-cancel',
@@ -202,172 +225,31 @@ class kiosk_secret_setting extends \admin_setting_configpasswordunmask {
         );
 
         $html .= \html_writer::div(
-            'Generate and copy a new key before clicking Save changes. '
-            . 'A saved key is never replaced merely by viewing this page.',
+            \get_string('apikeysavehelp', 'local_slbridge'),
             'form-text mt-2'
         );
 
         if (!$readonly) {
-            $config = json_encode([
+            $config = [
                 'fieldid' => $id,
                 'saved' => $saved,
-            ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+                'strings' => [
+                    'keyview' => \get_string('keyview', 'local_slbridge'),
+                    'keyhide' => \get_string('keyhide', 'local_slbridge'),
+                    'keyunchanged' => \get_string('keyunchanged', 'local_slbridge'),
+                    'keyreplaceinstruction' => \get_string('keyreplaceinstruction', 'local_slbridge'),
+                    'keyconfirmfirst' => \get_string('keyconfirmfirst', 'local_slbridge'),
+                    'keygenerationunavailable' => \get_string('keygenerationunavailable', 'local_slbridge'),
+                    'keysavewhenready' => \get_string('keysavewhenready', 'local_slbridge'),
+                    'keycleared' => \get_string('keycleared', 'local_slbridge'),
+                    'keygeneratedcopied' => \get_string('keygeneratedcopied', 'local_slbridge'),
+                    'keysavedcopied' => \get_string('keysavedcopied', 'local_slbridge'),
+                    'keycopyfallback' => \get_string('keycopyfallback', 'local_slbridge'),
+                ],
+            ];
 
-            $javascript = <<<'JS'
-(function(config) {
-    function initialize() {
-        const byId = id => document.getElementById(id);
-        const hidden = byId(config.fieldid);
-        const visible = byId('slbridge-key-visible');
-        const view = byId('slbridge-view-key');
-        const replace = byId('slbridge-start-replace');
-        const panel = byId('slbridge-replace-panel');
-        const generate = byId('slbridge-generate');
-        const cancel = byId('slbridge-cancel');
-        const confirm = byId('slbridge-confirm-replace');
-        const copy = byId('slbridge-copy');
-        const clear = byId('slbridge-clear');
-        const status = byId('slbridge-key-status');
-
-        if (!hidden || !visible || !status) {
-            return;
-        }
-
-        const savedValue = config.saved ? visible.value : '';
-        let generated = false;
-
-        function reset() {
-            hidden.value = '';
-            visible.value = savedValue;
-            visible.type = 'password';
-            generated = false;
-
-            if (confirm) confirm.checked = false;
-            if (panel) panel.style.display = 'none';
-            if (replace) replace.style.display = '';
-            if (view) view.textContent = 'View Saved Key';
-
-            copy.style.display = 'none';
-            clear.style.display = 'none';
-            status.textContent = 'No changes to the saved API key.';
-        }
-
-        if (view) {
-            view.addEventListener('click', function() {
-                const revealing = visible.type === 'password';
-                visible.type = revealing ? 'text' : 'password';
-                view.textContent = revealing
-                    ? 'Hide Saved Key' : 'View Saved Key';
-                copy.style.display = revealing
-                    ? 'inline-block' : 'none';
-            });
-        }
-
-        if (replace) {
-            replace.addEventListener('click', function() {
-                panel.style.display = 'block';
-                replace.style.display = 'none';
-                visible.type = 'password';
-                visible.value = savedValue;
-                if (view) {
-                    view.textContent = 'View Saved Key';
-                    view.style.display = 'none';
-                }
-                copy.style.display = 'none';
-                status.textContent =
-                    'Confirm replacement, then generate a new key.';
-            });
-        }
-
-        if (generate) {
-            generate.addEventListener('click', function() {
-                if (confirm && !confirm.checked) {
-                    status.textContent =
-                        'Tick the confirmation checkbox first.';
-                    return;
-                }
-
-                if (!window.crypto || !window.crypto.getRandomValues) {
-                    status.textContent =
-                        'Secure generation is unavailable in this browser.';
-                    return;
-                }
-
-                const bytes = new Uint8Array(32);
-                window.crypto.getRandomValues(bytes);
-
-                const key = Array.from(bytes, byte =>
-                    byte.toString(16).padStart(2, '0')
-                ).join('');
-
-                hidden.value = key;
-                visible.value = key;
-                visible.type = 'text';
-                generated = true;
-
-                copy.style.display = 'inline-block';
-                clear.style.display = 'inline-block';
-
-                status.textContent =
-                    'API key generated. Copy it now. '
-                    + 'Click Save changes only when ready to activate it.';
-            });
-        }
-
-        if (clear) {
-            clear.addEventListener('click', function() {
-                if (config.saved) {
-                    reset();
-                    if (view) view.style.display = '';
-                } else {
-                    hidden.value = '';
-                    visible.value = '';
-                    visible.type = 'password';
-                    generated = false;
-                    copy.style.display = 'none';
-                    clear.style.display = 'none';
-                    status.textContent =
-                        'Generated key cleared. No key has been saved.';
-                }
-            });
-        }
-
-        if (cancel) {
-            cancel.addEventListener('click', function() {
-                reset();
-                if (view) view.style.display = '';
-            });
-        }
-
-        if (copy) {
-            copy.addEventListener('click', async function() {
-                if (!visible.value) return;
-
-                try {
-                    await navigator.clipboard.writeText(visible.value);
-                    status.textContent = generated
-                        ? 'Generated key copied. Save changes to activate it.'
-                        : 'Saved key copied.';
-                } catch (error) {
-                    visible.type = 'text';
-                    visible.select();
-                    status.textContent =
-                        'Copy the selected key using your keyboard.';
-                }
-            });
-        }
-    }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initialize);
-    } else {
-        initialize();
-    }
-})
-JS;
-
-            $PAGE->requires->js_init_code(
-                $javascript . '(' . $config . ');'
+            $PAGE->requires->js_call_amd(
+                'local_slbridge/kiosk_key_setting', 'init', [$config]
             );
         }
 

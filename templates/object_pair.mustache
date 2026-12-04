@@ -1,0 +1,54 @@
+{{! SLBridge object registration and credential provisioning. }}
+<h2>{{heading}}</h2>
+{{#pairingmessage}}<div class="alert alert-success" role="status">{{pairingmessage}}</div>{{/pairingmessage}}
+
+<form method="post" action="{{actionurl}}" class="mb-3">
+    <input type="hidden" name="sesskey" value="{{sesskey}}">
+    <input type="hidden" name="platform" value="{{platform}}">
+    <input type="hidden" name="grid" value="{{grid}}">
+    <input type="hidden" name="generate" value="1">
+    <p>{{#str}} objectpair_world, local_slbridge {{/str}}: {{worldname}}</p>
+    <p>{{#str}} objectpair_grid, local_slbridge {{/str}}: {{grid}}</p>
+    <p>{{#str}} objectpair_region, local_slbridge {{/str}}: {{region}}</p>
+    <p>{{#str}} objectpair_locationhelp, local_slbridge {{/str}}</p>
+    <button type="submit" class="btn btn-primary">{{#str}} objectgeneratepairingcode, local_slbridge {{/str}}</button>
+</form>
+
+{{#haspending}}
+<h3>{{#str}} objectpendingregistrations, local_slbridge {{/str}}</h3>
+{{#pending}}
+<form method="post" action="{{actionurl}}" class="mb-3">
+    <input type="hidden" name="sesskey" value="{{sesskey}}">
+    <input type="hidden" name="confirmid" value="{{id}}">
+    <p>{{#str}} objectpair_uuid, local_slbridge {{/str}}: {{uuid}}</p>
+    <button type="submit" class="btn btn-secondary">{{#str}} objectconfirmregistration, local_slbridge {{/str}}</button>
+</form>
+{{/pending}}
+{{/haspending}}
+
+{{#credentialmessage}}<div class="alert alert-success" role="status">{{credentialmessage}}</div>{{/credentialmessage}}
+
+{{#hasobjects}}
+<h3>{{#str}} objectawaitingactivation, local_slbridge {{/str}}</h3>
+{{#objects}}
+<p>{{#str}} objectpair_uuid, local_slbridge {{/str}}: {{uuid}}</p>
+{{#needscredential}}
+<form method="post" action="{{actionurl}}" class="mb-3">
+    <input type="hidden" name="sesskey" value="{{sesskey}}">
+    <input type="hidden" name="provisionid" value="{{id}}">
+    <button type="submit" class="btn btn-secondary">{{#str}} objectgeneratecredential, local_slbridge {{/str}}</button>
+</form>
+{{/needscredential}}
+{{^needscredential}}
+<p>{{#str}} objectcredentialgenerated, local_slbridge {{/str}}</p>
+{{/needscredential}}
+{{/objects}}
+{{/hasobjects}}
+
+<h3>{{#str}} coursekioskscript, local_slbridge {{/str}}</h3>
+<a class="btn btn-primary mb-3" href="{{downloadurl}}">{{downloadlabel}}</a>
+<p>{{#str}} kioskdownloadinfo, local_slbridge {{/str}}</p>
+<p>{{instructions}}</p>
+{{#opensim}}
+<div class="alert alert-info">{{#str}} opensimrequirements, local_slbridge {{/str}}</div>
+{{/opensim}}

@@ -18,11 +18,50 @@ string encode(string value) {
     return llEscapeURL(value);
 }
 
+// Convert a hexadecimal SHA-256 HMAC to the Base64 Moodle expects.
+string slbridgeHexToBase64(string digest) {
+    string hex = "0123456789abcdef";
+    string alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    string result = "";
+    integer buffer = 0;
+    integer bits = 0;
+    integer position;
+    integer digit;
+    integer index;
+
+    if (llStringLength(digest) != 64) return "";
+    digest = llToLower(digest);
+
+    for (position = 0; position < 64; ++position) {
+        digit = llSubStringIndex(hex, llGetSubString(digest, position, position));
+        if (digit < 0) return "";
+
+        buffer = (buffer << 4) | digit;
+        bits += 4;
+        if (bits >= 6) {
+            bits -= 6;
+            index = (buffer >> bits) & 63;
+            result += llGetSubString(alphabet, index, index);
+            buffer = buffer & ((1 << bits) - 1);
+        }
+    }
+
+    if (bits > 0) {
+        index = (buffer << (6 - bits)) & 63;
+        result += llGetSubString(alphabet, index, index);
+    }
+    return result + "=";
+}
+
 string signature(string body, string timestamp, string nonce) {
     string canonical = timestamp + "\n" + nonce + "\n"
         + llToLower((string)llGetKey()) + "\n" + body;
 
-    return llHMAC(API_KEY, canonical, "sha256");
+    string digest = llHMAC(API_KEY, canonical, "sha256");
+    if (llStringLength(digest) == 64) {
+        return slbridgeHexToBase64(digest);
+    }
+    return digest;
 }
 
 sendRequest(key avatar, string action, string body) {

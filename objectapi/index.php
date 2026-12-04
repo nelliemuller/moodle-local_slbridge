@@ -1,4 +1,27 @@
 <?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle. If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * SLBridge source file (objectapi/index.php).
+ *
+ * @package    local_slbridge
+ * @copyright  2026 Nellie Deutsch
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 // SLBridge: Simulator Learning Bridge.
 //
 // Copyright (C) 2026 Nellie Deutsch
@@ -20,14 +43,12 @@
 // SLBridge Object API v2.
 define('NO_DEBUG_DISPLAY', true);
 require_once(__DIR__ . '/../../../config.php');
-require_once(__DIR__ . '/../classes/object_request.php');
-require_once(__DIR__ . '/../classes/station_visit_service.php');
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('Referrer-Policy: no-referrer');
 
-function slbridge_object_reply(
+function local_slbridge_object_reply(
     int $status,
     bool $ok,
     string $message
@@ -42,7 +63,7 @@ function slbridge_object_reply(
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' ||
     !is_https()) {
-    slbridge_object_reply(400, false, 'HTTPS POST required');
+    local_slbridge_object_reply(400, false, 'HTTPS POST required');
 }
 
 $objectuuid = strtolower(trim(
@@ -55,7 +76,7 @@ $claimeduuid = strtolower(trim(
 
 if ($objectuuid === '' || $claimeduuid === '' ||
     !hash_equals($objectuuid, $claimeduuid)) {
-    slbridge_object_reply(403, false, 'Object identity mismatch');
+    local_slbridge_object_reply(403, false, 'Object identity mismatch');
 }
 
 $timestamp = $_SERVER['HTTP_X_SLBRIDGE_TIMESTAMP'] ?? '';
@@ -65,10 +86,10 @@ $signature = $_SERVER['HTTP_X_SLBRIDGE_SIGNATURE'] ?? '';
 $body = file_get_contents('php://input');
 
 if ($body === false || strlen($body) > 8192) {
-    slbridge_object_reply(413, false, 'Invalid request size');
+    local_slbridge_object_reply(413, false, 'Invalid request size');
 }
 
-$object = local_slbridge_object_request::verify(
+$object = \local_slbridge\object_request::verify(
     $objectuuid,
     $timestamp,
     $nonce,
@@ -77,7 +98,7 @@ $object = local_slbridge_object_request::verify(
 );
 
 if (!$object) {
-    slbridge_object_reply(403, false, 'Authentication failed');
+    local_slbridge_object_reply(403, false, 'Authentication failed');
 }
 
 
@@ -86,7 +107,7 @@ if (preg_match(
     $body,
     $matches
 )) {
-    $recorded = local_slbridge_station_visit_service::record(
+    $recorded = \local_slbridge\station_visit_service::record(
         (int)$object->stationid,
         $matches[1],
         $object->platform,
@@ -94,16 +115,16 @@ if (preg_match(
     );
 
     if (!$recorded) {
-        slbridge_object_reply(
+        local_slbridge_object_reply(
             403, false, 'Visit not eligible'
         );
     }
 
-    slbridge_object_reply(
+    local_slbridge_object_reply(
         200, true, 'Station visit recorded'
     );
 }
 
-slbridge_object_reply(
+local_slbridge_object_reply(
     400, false, 'Unsupported object action'
 );

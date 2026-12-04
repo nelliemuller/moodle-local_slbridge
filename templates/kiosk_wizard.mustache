@@ -1,0 +1,89 @@
+{{! Kiosk setup wizard for the SLBridge administration settings. }}
+<div id="slbridge-kiosk-wizard" class="card mt-4 mb-4">
+  <div class="card-body">
+    <h4>{{#str}} wizard_kiosk_setup_wizard, local_slbridge {{/str}}</h4>
+    <p>{{#str}} wizard_prepare_your_kiosk_script_without_downloading_or_editin, local_slbridge {{/str}}</p>
+
+    <div class="mb-3">
+      <label for="slbridge-platform" class="form-label">
+        {{#str}} wizard_virtual_world, local_slbridge {{/str}}
+      </label>
+      <select id="slbridge-platform" class="form-select">
+        <option value="secondlife">{{#str}} wizard_second_life, local_slbridge {{/str}}</option>
+        <option value="opensim">{{#str}} wizard_opensimulator, local_slbridge {{/str}}</option>
+      </select>
+    </div>
+
+    <div class="mb-3">
+      <label for="slbridge-course" class="form-label">
+        {{#str}} wizard_moodle_course, local_slbridge {{/str}}
+      </label>
+      <select id="slbridge-course" class="form-select mb-3">
+        <option value="">{{#str}} wizard_loading_courses, local_slbridge {{/str}}</option>
+      </select>
+
+      <label for="slbridge-session-id" class="form-label">
+        {{#str}} wizard_attendance_session, local_slbridge {{/str}}
+      </label>
+      <select id="slbridge-session-id" class="form-select">
+        <option value="">{{#str}} wizard_select_a_course_first, local_slbridge {{/str}}</option>
+      </select>
+
+      <div class="form-text">
+        {{#str}} wizard_choose_a_course_and_its_attendance_session_for_avatar_l, local_slbridge {{/str}}
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="d-flex align-items-start"
+             style="gap:8px">
+        <input type="checkbox"
+               id="slbridge-include-key"
+               style="margin-top:5px;flex-shrink:0">
+        <span>
+          {{#str}} wizard_include_my_saved_api_key_in_the_copied_script_the_scrip, local_slbridge {{/str}}
+        </span>
+      </label>
+    </div>
+
+    <div class="d-flex flex-wrap mb-3" style="gap:8px">
+      <button type="button"
+              id="slbridge-prepare-script"
+              class="btn btn-primary">
+        {{#str}} wizard_prepare_kiosk_script, local_slbridge {{/str}}
+      </button>
+
+      <button type="button"
+              id="slbridge-copy-script"
+              class="btn btn-secondary"
+              disabled>
+        {{#str}} wizard_copy_kiosk_script, local_slbridge {{/str}}
+      </button>
+    </div>
+
+    <div id="slbridge-wizard-status"
+         role="status"
+         aria-live="polite"
+         class="mb-3"></div>
+
+    <div id="slbridge-script-preview" style="display:none">
+      <label for="slbridge-script-output" class="form-label">
+        {{#str}} wizard_prepared_lsl_script, local_slbridge {{/str}}
+      </label>
+      <textarea id="slbridge-script-output"
+                class="form-control font-monospace"
+                rows="12"
+                readonly
+                spellcheck="false"></textarea>
+    </div>
+
+    <div class="alert alert-info mt-3 mb-3">
+      <strong>{{#str}} wizard_next_step, local_slbridge {{/str}}</strong>
+      {{#str}} wizard_copy_the_prepared_script_into_a_new_script_in_the_conte, local_slbridge {{/str}}
+    </div>
+
+    <p class="form-text">
+      {{#str}} wizard_opensimulator_requires_a_compatible_scripting_engine_an, local_slbridge {{/str}}
+    </p>
+  </div>
+</div>

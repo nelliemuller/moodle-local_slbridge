@@ -1,4 +1,27 @@
 <?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle. If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * SLBridge source file (kiosk_options.php).
+ *
+ * @package    local_slbridge
+ * @copyright  2026 Nellie Deutsch
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 // SLBridge: Simulator Learning Bridge.
 // Copyright (C) 2026 Nellie Deutsch.
 // SPDX-License-Identifier: GPL-3.0-or-later.
@@ -17,59 +40,4 @@ global $DB;
 
 $courseid = optional_param('courseid', 0, PARAM_INT);
 
-if ($courseid < 0) {
-    throw new invalid_parameter_exception('Invalid course');
-}
-
-if ($courseid === 0) {
-    $sql = "SELECT c.id, c.fullname
-              FROM {course} c
-             WHERE c.id > 1
-          ORDER BY c.fullname, c.id";
-
-    $courses = $DB->get_records_sql($sql);
-
-    $result = [];
-
-    foreach ($courses as $course) {
-        $result[] = [
-            'id' => (int)$course->id,
-            'name' => format_string(
-                $course->fullname,
-                true,
-                ['context' => context_course::instance($course->id)]
-            ),
-        ];
-    }
-
-    echo json_encode(['ok' => true, 'courses' => $result]);
-    exit;
-}
-
-if (!$DB->record_exists('course', ['id' => $courseid])) {
-    throw new invalid_parameter_exception('Course not found');
-}
-
-$sessions = $DB->get_records(
-    'local_slbridge_session',
-    ['courseid' => $courseid],
-    'starts DESC, id DESC'
-);
-
-$result = [];
-
-foreach ($sessions as $session) {
-    $start = userdate((int)$session->starts);
-    $end = userdate((int)$session->ends);
-
-    $result[] = [
-        'id' => (int)$session->id,
-        'label' => $start . ' – ' . $end,
-        'active' => (
-            time() >= (int)$session->starts &&
-            time() <= (int)$session->ends
-        ),
-    ];
-}
-
-echo json_encode(['ok' => true, 'sessions' => $result]);
+echo json_encode(\local_slbridge\external\kiosk_options::execute($courseid));
