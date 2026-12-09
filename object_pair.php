@@ -22,23 +22,6 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-// SLBridge: Simulator Learning Bridge.
-//
-// Copyright (C) 2026 Nellie Deutsch
-//
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
-// (at your option) any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program. If not, see <https://www.gnu.org/licenses/>.
-//
 
 require_once(__DIR__ . '/../../config.php');
 require_once(__DIR__ . '/lib.php');
@@ -78,6 +61,7 @@ $url = new moodle_url('/local/slbridge/object_pair.php', [
 
 $PAGE->set_url($url);
 $PAGE->set_context($context);
+$PAGE->set_cacheable(false);
 $PAGE->set_pagelayout('incourse');
 $PAGE->set_title(\get_string('objectregistrationtitle', 'local_slbridge'));
 $PAGE->set_heading(format_string($course->fullname));
@@ -86,6 +70,9 @@ $PAGE->set_heading(format_string($course->fullname));
 $confirmid = optional_param('confirmid', 0, PARAM_INT);
 
 if ($confirmid) {
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+        throw new \moodle_exception('invalidrequest');
+    }
     require_sesskey();
 
     \local_slbridge\pairing_requests::confirm(
@@ -98,6 +85,17 @@ if ($confirmid) {
 
 
 $provisionedsecret = null;
+$prepareobjectid = 0;
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    $prepareobjectid = optional_param(
+        'prepareobjectid', 0, PARAM_INT
+    );
+
+    if ($prepareobjectid) {
+        require_sesskey();
+    }
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' &&
     optional_param('provisionid', 0, PARAM_INT)) {
@@ -114,11 +112,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' &&
 
     $provisionedsecret =
         \local_slbridge\credential_service::provision($objectid);
+
+    $prepareobjectid = $objectid;
+    unset($provisionedsecret);
+    $provisionedsecret = null;
 }
 
 $code = null;
 
 if (optional_param('generate', 0, PARAM_BOOL)) {
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+        throw new \moodle_exception('invalidrequest');
+    }
     require_sesskey();
     $platform = required_param('platform', PARAM_ALPHA);
     $grid = optional_param('grid', '', PARAM_RAW_TRIMMED);
@@ -155,6 +160,24 @@ $objects = $DB->get_records('local_slbridge_object', [
     'status' => 'pending',
     'enabled' => 0,
 ]);
+
+$activeobjects = $DB->get_records(
+    'local_slbridge_object',
+    [
+        'stationid' => $stationid,
+        'status' => 'active',
+        'enabled' => 1,
+    ]
+);
+
+$configuredobjects = [];
+
+foreach ($objects as $object) {
+    if (!empty($object->credentialenc)) {
+        $configuredobjects[] = $object;
+    }
+}
+
 $downloadurl = new moodle_url('/local/slbridge/download_course_kiosk.php', [
     'courseid' => $courseid,
     'stationid' => $stationid,
@@ -189,6 +212,355 @@ $data = [
     'opensim' => $isopensim,
 ];
 
+$PAGE->requires->js_call_amd(
+    'local_slbridge/clipboard',
+    'init'
+);
+
+
+
+$updateobjectid = 0;
+$updatedscript = '';
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    $updateobjectid = optional_param(
+        'updateobjectid',
+        0,
+        PARAM_INT
+    );
+}
+
+if ($updateobjectid) {
+    require_sesskey();
+
+    require_capability(
+        'local/slbridge:manage',
+        $context
+    );
+
+    $updateobject = $DB->get_record(
+        'local_slbridge_object',
+        [
+            'id' => $updateobjectid,
+            'stationid' => $stationid,
+            'status' => 'active',
+            'enabled' => 1,
+        ],
+        '*',
+        MUST_EXIST
+    );
+
+    if (empty($updateobject->credentialenc)) {
+        throw new moodle_exception(
+            'updatecredentialmissing',
+            'local_slbridge'
+        );
+    }
+
+    $updatesecret =
+        \local_slbridge\credential_crypto::decrypt(
+            $updateobject->credentialenc,
+            \local_slbridge\credential_key::get()
+        );
+
+    if (!is_string($updatesecret) ||
+        !preg_match('/^[a-f0-9]{64}$/D', $updatesecret)) {
+        throw new moodle_exception(
+            'updatecredentialmissing',
+            'local_slbridge'
+        );
+    }
+
+    $updatedscript = file_get_contents(
+        __DIR__ . '/kiosk/slbridge_course_kiosk.lsl'
+    );
+
+    $updatedscript = str_replace(
+        [
+            'https://YOUR-MOODLE-SITE.example/local/slbridge',
+            'https://YOUR-MOODLE-SITE.example/course/view.php?id=0',
+            'string OBJECT_SECRET = "PASTE_OBJECT_CREDENTIAL_HERE";',
+        ],
+        [
+            $CFG->wwwroot . '/local/slbridge',
+            $CFG->wwwroot . '/course/view.php?id=' . $courseid,
+            'string OBJECT_SECRET = "' . $updatesecret . '";',
+        ],
+        $updatedscript
+    );
+
+    unset($updatesecret);
+}
+
 echo $OUTPUT->header();
-echo $OUTPUT->render_from_template('local_slbridge/object_pair', $data);
+
+require_once(__DIR__ . '/clipboard.php');
+
+$copyscript = file_get_contents(
+    __DIR__ . '/kiosk/slbridge_course_kiosk.lsl'
+);
+
+if ($copyscript === false) {
+    throw new \RuntimeException(
+        'Kiosk script template unavailable.'
+    );
+}
+
+$copyscript = str_replace(
+    [
+        'https://YOUR-MOODLE-SITE.example/local/slbridge',
+        'https://YOUR-MOODLE-SITE.example/course/view.php?id=0',
+    ],
+    [
+        $CFG->wwwroot . '/local/slbridge',
+        $CFG->wwwroot . '/course/view.php?id=' . (int)$courseid,
+    ],
+    $copyscript
+);
+
+if (!empty($activeobjects)) {
+    echo $OUTPUT->notification(
+        get_string('kioskactiveconfirmed', 'local_slbridge'),
+        'success'
+    );
+}
+
+echo $OUTPUT->render_from_template(
+    'local_slbridge/object_pair',
+    $data
+);
+
+if (!empty($configuredobjects)) {
+    echo $OUTPUT->heading(
+        get_string('kioskreadytoactivate', 'local_slbridge'),
+        3
+    );
+
+    echo $OUTPUT->notification(
+        get_string('kioskcredentialready', 'local_slbridge'),
+        'success'
+    );
+
+    foreach ($configuredobjects as $object) {
+        echo html_writer::tag(
+            'p',
+            s($object->objectuuid)
+        );
+
+        echo html_writer::start_tag('form', [
+            'method' => 'post',
+            'action' => $url->out(false),
+            'class' => 'mb-3',
+        ]);
+
+        echo html_writer::empty_tag('input', [
+            'type' => 'hidden',
+            'name' => 'sesskey',
+            'value' => sesskey(),
+        ]);
+
+        echo html_writer::empty_tag('input', [
+            'type' => 'hidden',
+            'name' => 'prepareobjectid',
+            'value' => $object->id,
+        ]);
+
+        echo html_writer::tag(
+            'button',
+            get_string('prepareconfiguredkiosk', 'local_slbridge'),
+            ['type' => 'submit', 'class' => 'btn btn-primary']
+        );
+
+        echo html_writer::end_tag('form');
+
+        if ($prepareobjectid !== (int)$object->id) {
+            continue;
+        }
+
+        $secret = \local_slbridge\credential_crypto::decrypt(
+            $object->credentialenc,
+            \local_slbridge\credential_key::get()
+        );
+
+        if (!preg_match('/^[a-f0-9]{64}$/D', $secret)) {
+            throw new \RuntimeException(
+                'Invalid stored object credential.'
+            );
+        }
+
+        $configuredscript = str_replace(
+            'string OBJECT_SECRET = "PASTE_OBJECT_CREDENTIAL_HERE";',
+            'string OBJECT_SECRET = "' . $secret . '";',
+            $copyscript,
+            $replacements
+        );
+
+        if ($replacements !== 1) {
+            throw new \RuntimeException(
+                'Kiosk credential placeholder unavailable.'
+            );
+        }
+
+        echo local_slbridge_clipboard(
+            'slbridge-configured-kiosk-' . $object->id,
+            $configuredscript,
+            get_string('copyconfiguredkiosk', 'local_slbridge'),
+            true
+        );
+
+        unset($secret, $configuredscript);
+    }
+
+    echo html_writer::tag(
+        'p',
+        get_string('kioskactivationinstructions', 'local_slbridge')
+    );
+
+    echo html_writer::tag(
+        'p',
+        get_string('kioskcredentialprivate', 'local_slbridge')
+    );
+
+    echo html_writer::link(
+        $url,
+        get_string('checkkioskactivation', 'local_slbridge'),
+        ['class' => 'btn btn-primary mb-3']
+    );
+
+}
+
+// Keep the generic script available for additional registrations.
+if (empty($configuredobjects) || $prepareobjectid === 0) {
+    if ($copyscript !== '') {
+        echo $OUTPUT->heading(
+            get_string('copycoursekioskscript', 'local_slbridge'),
+            3
+        );
+
+        echo html_writer::tag(
+            'p',
+            get_string('coursekioskcopyhelp', 'local_slbridge')
+        );
+
+        echo local_slbridge_clipboard(
+            'slbridge-course-kiosk-script',
+            $copyscript,
+            get_string('copycoursekioskscript', 'local_slbridge'),
+            true
+        );
+    }
+}
+
+echo html_writer::div(
+    html_writer::link(
+        new moodle_url('/local/slbridge/stations.php', [
+            'courseid' => $courseid,
+        ]),
+        get_string('returnlearningstations', 'local_slbridge'),
+        ['class' => 'btn btn-secondary']
+    ),
+    'mt-3 mb-3'
+);
+
+
+if (!empty($activeobjects)) {
+    echo $OUTPUT->heading(
+        get_string('updateactivekiosk', 'local_slbridge'),
+        3
+    );
+
+    echo html_writer::tag(
+        'p',
+        get_string('updateactivekioskhelp', 'local_slbridge')
+    );
+
+    foreach ($activeobjects as $activeobject) {
+        echo html_writer::start_div('card mb-3');
+        echo html_writer::start_div('card-body');
+
+        echo html_writer::tag(
+            'p',
+            s($activeobject->objectuuid)
+        );
+
+        echo html_writer::start_tag(
+            'form',
+            [
+                'method' => 'post',
+                'action' => (new moodle_url(
+                    '/local/slbridge/object_pair.php',
+                    [
+                        'courseid' => $courseid,
+                        'stationid' => $stationid,
+                    ]
+                ))->out(false),
+            ]
+        );
+
+        echo html_writer::empty_tag(
+            'input',
+            [
+                'type' => 'hidden',
+                'name' => 'sesskey',
+                'value' => sesskey(),
+            ]
+        );
+
+        echo html_writer::empty_tag(
+            'input',
+            [
+                'type' => 'hidden',
+                'name' => 'updateobjectid',
+                'value' => $activeobject->id,
+            ]
+        );
+
+        echo html_writer::tag(
+            'button',
+            get_string('prepareupdatedkiosk', 'local_slbridge'),
+            [
+                'type' => 'submit',
+                'class' => 'btn btn-primary',
+            ]
+        );
+
+        echo html_writer::end_tag('form');
+
+        if ($updateobjectid === (int)$activeobject->id &&
+            $updatedscript !== '') {
+
+            echo $OUTPUT->notification(
+                get_string('updatedkioskready', 'local_slbridge'),
+                'success'
+            );
+
+            echo local_slbridge_clipboard(
+                'slbridge-update-kiosk-' . $activeobject->id,
+                $updatedscript,
+                get_string('copyupdatedkiosk', 'local_slbridge'),
+                true
+            );
+
+            echo html_writer::tag(
+                'p',
+                get_string('updatedkioskprivate', 'local_slbridge')
+            );
+        }
+
+        echo html_writer::end_div();
+        echo html_writer::end_div();
+    }
+}
+
+unset($updatedscript);
+
+echo html_writer::link(
+    new moodle_url(
+        '/local/slbridge/dashboard.php',
+        ['courseid' => $courseid]
+    ),
+    get_string('teacherdashboard', 'local_slbridge'),
+    ['class' => 'btn btn-secondary mt-3']
+);
+
 echo $OUTPUT->footer();

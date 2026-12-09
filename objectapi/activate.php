@@ -22,23 +22,6 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-// SLBridge: Simulator Learning Bridge.
-//
-// Copyright (C) 2026 Nellie Deutsch
-//
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
-// (at your option) any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program. If not, see <https://www.gnu.org/licenses/>.
-//
 
 // SLBridge Object API v2: activation.
 define('NO_DEBUG_DISPLAY', true);
@@ -64,7 +47,7 @@ function local_slbridge_activation_reply(
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' ||
     !is_https()) {
     local_slbridge_activation_reply(
-        400, false, 'HTTPS POST required'
+        400, false, get_string('apiresponse_https_post_required', 'local_slbridge')
     );
 }
 
@@ -79,7 +62,7 @@ $claimeduuid = strtolower(trim(
 if ($objectuuid === '' || $claimeduuid === '' ||
     !hash_equals($objectuuid, $claimeduuid)) {
     local_slbridge_activation_reply(
-        403, false, 'Object identity mismatch'
+        403, false, get_string('apiresponse_object_identity_mismatch', 'local_slbridge')
     );
 }
 
@@ -88,7 +71,7 @@ if (!preg_match(
     $objectuuid
 )) {
     local_slbridge_activation_reply(
-        403, false, 'Invalid object identity'
+        403, false, get_string('apiresponse_invalid_object_identity', 'local_slbridge')
     );
 }
 
@@ -100,7 +83,7 @@ $body = file_get_contents('php://input');
 
 if ($body !== 'action=activate') {
     local_slbridge_activation_reply(
-        400, false, 'Invalid activation request'
+        400, false, get_string('apiresponse_invalid_activation_request', 'local_slbridge')
     );
 }
 
@@ -115,7 +98,7 @@ $factory = \core\lock\lock_config::get_lock_factory(
 $lock = $factory->get_lock('activate_' . $ratekey, 5);
 
 if (!$lock) {
-    local_slbridge_activation_reply(503, false, 'Service busy');
+    local_slbridge_activation_reply(503, false, get_string('apiresponse_service_busy', 'local_slbridge'));
 }
 
 try {
@@ -140,7 +123,7 @@ try {
 }
 
 if ($limited) {
-    local_slbridge_activation_reply(429, false, 'Too many attempts');
+    local_slbridge_activation_reply(429, false, get_string('apiresponse_too_many_attempts', 'local_slbridge'));
 }
 
 $activated = \local_slbridge\object_lifecycle::activate(
@@ -153,10 +136,10 @@ $activated = \local_slbridge\object_lifecycle::activate(
 
 if (!$activated) {
     local_slbridge_activation_reply(
-        403, false, 'Activation failed'
+        403, false, get_string('apiresponse_activation_failed', 'local_slbridge')
     );
 }
 
 local_slbridge_activation_reply(
-    200, true, 'Object activated'
+    200, true, get_string('apiresponse_object_activated', 'local_slbridge')
 );

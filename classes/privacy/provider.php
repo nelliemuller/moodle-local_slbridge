@@ -22,23 +22,6 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-// SLBridge: Simulator Learning Bridge.
-//
-// Copyright (C) 2026 Nellie Deutsch
-//
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
-// (at your option) any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program. If not, see <https://www.gnu.org/licenses/>.
-//
 
 namespace local_slbridge\privacy;
 
@@ -110,6 +93,42 @@ class provider implements metadata_provider, request_provider, core_userlist_pro
             'starts' => 'privacy:metadata:sessionstarts',
             'ends' => 'privacy:metadata:sessionends',
             'region' => 'privacy:metadata:region',
+        ];
+
+        $fields['local_slbridge_station'] = [
+            'courseid' => 'privacy:metadata:courseid',
+            'name' => 'privacy:metadata:stationname',
+            'slurl' => 'privacy:metadata:stationlocation',
+            'cmid' => 'privacy:metadata:coursemoduleid',
+            'assessment' => 'privacy:metadata:assessment',
+            'maxgrade' => 'privacy:metadata:maxgrade',
+            'enabled' => 'privacy:metadata:enabled',
+            'timecreated' => 'privacy:metadata:timecreated',
+            'timemodified' => 'privacy:metadata:timemodified',
+        ];
+
+        $fields['local_slbridge_object'] = [
+            'platform' => 'privacy:metadata:platform',
+            'grid' => 'privacy:metadata:grid',
+            'stationid' => 'privacy:metadata:stationid',
+            'objectuuid' => 'privacy:metadata:objectuuid',
+            'credentialhash' => 'privacy:metadata:credentialhash',
+            'credentialenc' => 'privacy:metadata:credentialenc',
+            'enabled' => 'privacy:metadata:enabled',
+            'status' => 'privacy:metadata:objectstatus',
+            'timecreated' => 'privacy:metadata:timecreated',
+            'timemodified' => 'privacy:metadata:timemodified',
+        ];
+
+        $fields['local_slbridge_pairing'] = [
+            'platform' => 'privacy:metadata:platform',
+            'grid' => 'privacy:metadata:grid',
+            'stationid' => 'privacy:metadata:stationid',
+            'codehash' => 'privacy:metadata:pairingcodehash',
+            'objectuuid' => 'privacy:metadata:objectuuid',
+            'expiresat' => 'privacy:metadata:expiresat',
+            'usedat' => 'privacy:metadata:usedat',
+            'timecreated' => 'privacy:metadata:timecreated',
         ];
 
         foreach ($fields as $table => $metadata) {

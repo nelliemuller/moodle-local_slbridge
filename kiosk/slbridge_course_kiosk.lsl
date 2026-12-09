@@ -204,7 +204,12 @@ requestStatus(key avatar) {
     );
 }
 
-showMenu(key avatar, integer verified) {
+showMenu(
+    key avatar,
+    integer verified,
+    integer canmanage,
+    integer canparticipate
+) {
     list buttons;
 
     if (verified) {
@@ -221,13 +226,21 @@ showMenu(key avatar, integer verified) {
         ];
     }
 
-    if (avatar == llGetOwner()) {
-        buttons += ["Setup"];
+    string heading = "SLBridge Learning Station";
+
+    if (verified && canmanage) {
+        heading = "SLBridge Teacher Menu";
+        buttons += ["Manage"];
+    } else if (verified && canparticipate) {
+        heading = "SLBridge Participant Menu";
+    } else if (verified) {
+        heading = "SLBridge: Course access restricted";
+        buttons = ["Open Course", "Link Status"];
     }
 
     llDialog(
         avatar,
-        "SLBridge Learning Station",
+        heading,
         buttons,
         channel
     );
@@ -243,7 +256,8 @@ showSetup(key avatar) {
             "Pair Object",
             "Activate",
             "Link Status",
-            "Open Course"
+            "Open Course",
+            "Link Avatar"
         ],
         channel
     );
@@ -286,11 +300,7 @@ default {
             return;
         }
 
-        if (avatar == llGetOwner()) {
-            showSetup(avatar);
-        } else {
-            requestStatus(avatar);
-        }
+        requestStatus(avatar);
     }
 
     listen(
@@ -301,8 +311,33 @@ default {
     ) {
         if (ch != channel) return;
 
+        if (message == "Manage") {
+            integer position = llSubStringIndex(
+                COURSE_URL,
+                "?id="
+            );
+
+            if (position >= 0) {
+                string courseid = llGetSubString(
+                    COURSE_URL,
+                    position + 4,
+                    -1
+                );
+
+                llLoadURL(
+                    avatar,
+                    "Open SLBridge course management",
+                    BASE_URL + "/dashboard.php?courseid="
+                        + courseid
+                );
+            }
+            return;
+        }
+
         if (message == "Setup") {
-            showSetup(avatar);
+            if (!credentialConfigured()) {
+                showSetup(avatar);
+            }
             return;
         }
 
@@ -319,6 +354,10 @@ default {
 
         if (message == "Activate") {
             if (avatar != llGetOwner()) return;
+
+            llOwnerSay(
+                "Activating your SLBridge learning station. Please wait..."
+            );
 
             sendRequest(
                 avatar,
@@ -357,6 +396,27 @@ default {
         }
 
         if (message == "Link Avatar") {
+            integer coursePosition = llSubStringIndex(
+                COURSE_URL,
+                "?id="
+            );
+
+            string linkURL = BASE_URL + "/link.php";
+
+            if (coursePosition >= 0) {
+                linkURL += "?courseid=" + llGetSubString(
+                    COURSE_URL,
+                    coursePosition + 4,
+                    -1
+                );
+            }
+
+            llLoadURL(
+                avatar,
+                "Open Moodle to generate your personal linking code.",
+                linkURL
+            );
+
             askCode(
                 avatar,
                 "link",
@@ -471,6 +531,16 @@ default {
                 message = "Unable to complete the request.";
             }
 
+            if (
+                action == "status"
+                && status == 403
+                && avatar == llGetOwner()
+                && !activated
+            ) {
+                showSetup(avatar);
+                return;
+            }
+
             llInstantMessage(
                 avatar,
                 "SLBridge: " + llGetSubString(message, 0, 300)
@@ -480,10 +550,32 @@ default {
         }
 
         if (action == "status") {
+            activated = TRUE;
+
             if (message == "AVATAR_VERIFIED") {
-                showMenu(avatar, TRUE);
+                integer canmanage = (
+                    llJsonGetValue(body, ["canmanage"])
+                    == JSON_TRUE
+                );
+
+                integer canparticipate = (
+                    llJsonGetValue(body, ["canparticipate"])
+                    == JSON_TRUE
+                );
+
+                showMenu(
+                    avatar,
+                    TRUE,
+                    canmanage,
+                    canparticipate
+                );
             } else if (message == "AVATAR_NOT_LINKED") {
-                showMenu(avatar, FALSE);
+                showMenu(
+                    avatar,
+                    FALSE,
+                    FALSE,
+                    FALSE
+                );
             } else {
                 llInstantMessage(
                     avatar,
@@ -501,12 +593,20 @@ default {
                 <0.2, 0.9, 0.4>,
                 1.0
             );
+
+            llOwnerSay(
+                "SUCCESS: Your SLBridge learning station is active. "
+                + "You can now link your avatar."
+            );
+
+            requestStatus(avatar);
+            return;
         }
 
         if (action == "link") {
             llInstantMessage(
                 avatar,
-                "Return to Moodle and confirm your avatar."
+                "Return to Moodle, click Check My Connection and confirm your avatar."
             );
             return;
         }
@@ -521,6 +621,15 @@ default {
 
         while (i >= 0) {
             if (llList2Integer(deadlines, i) < now) {
+                key waitingAvatar = llList2Key(avatars, i);
+
+                llInstantMessage(
+                    waitingAvatar,
+                    "SLBridge did not receive a response. "
+                    + "Check your learning station status in Moodle "
+                    + "before trying again."
+                );
+
                 removeRequest(i);
             }
             --i;

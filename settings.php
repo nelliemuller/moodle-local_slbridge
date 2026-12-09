@@ -29,7 +29,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 if ($hassiteconfig) {
-    $settings = new admin_settingpage('local_slbridge', 'SLBridge (Simulator Learning Bridge)');
+    $settings = new admin_settingpage('local_slbridge', get_string('settingsheading', 'local_slbridge'));
 
     $endpoint = $CFG->wwwroot . '/local/slbridge/api.php';
 
@@ -53,30 +53,17 @@ if ($hassiteconfig) {
         __DIR__ . '/kiosk/slbridge_kiosk.lsl'
     );
 
+    $guide .= html_writer::tag(
+        "div",
+        "",
+        [
+            "id" => "slbridge-kiosk-script-template",
+            "hidden" => "hidden",
+            "data-template" => $slbridgetemplate,
+        ]
+    );
+
     $slbridgeconfig = [
-        'strings' => [
-            'wizardmsg_selectcourse' => get_string('wizardmsg_selectcourse', 'local_slbridge'),
-            'wizardmsg_loadcontent' => get_string('wizardmsg_loadcontent', 'local_slbridge'),
-            'wizardmsg_nocompletionitems' => get_string('wizardmsg_nocompletionitems', 'local_slbridge'),
-            'wizardmsg_completionerror' => get_string('wizardmsg_completionerror', 'local_slbridge'),
-            'wizardmsg_selectitems' => get_string('wizardmsg_selectitems', 'local_slbridge'),
-            'wizardmsg_selectall' => get_string('wizardmsg_selectall', 'local_slbridge'),
-            'wizardmsg_clearselection' => get_string('wizardmsg_clearselection', 'local_slbridge'),
-            'wizardmsg_noitems' => get_string('wizardmsg_noitems', 'local_slbridge'),
-            'wizardmsg_noeligibleitems' => get_string('wizardmsg_noeligibleitems', 'local_slbridge'),
-            'wizardmsg_loadingitems' => get_string('wizardmsg_loadingitems', 'local_slbridge'),
-            'wizardmsg_attendanceerror' => get_string('wizardmsg_attendanceerror', 'local_slbridge'),
-            'wizardmsg_activitieserror' => get_string('wizardmsg_activitieserror', 'local_slbridge'),
-            'wizardmsg_courseerror' => get_string('wizardmsg_courseerror', 'local_slbridge'),
-            'wizardmsg_loadsessions' => get_string('wizardmsg_loadsessions', 'local_slbridge'),
-            'wizardmsg_linkonly' => get_string('wizardmsg_linkonly', 'local_slbridge'),
-            'wizardmsg_nosessions' => get_string('wizardmsg_nosessions', 'local_slbridge'),
-            'wizardmsg_sessionerror' => get_string('wizardmsg_sessionerror', 'local_slbridge'),
-            'wizardmsg_invalidsession' => get_string('wizardmsg_invalidsession', 'local_slbridge'),
-            'wizardmsg_copyfallback' => get_string('wizardmsg_copyfallback', 'local_slbridge'),
-            'wizardmsg_configchanged' => get_string('wizardmsg_configchanged', 'local_slbridge'),
-        ],
-        'template' => $slbridgetemplate,
         'savedplatform' => get_config('local_slbridge', 'kioskplatform') ?: 'secondlife',
         'endpoint' => $CFG->wwwroot . '/local/slbridge/api.php',
     ];
@@ -91,40 +78,40 @@ if ($hassiteconfig) {
 
     $settings->add(new admin_setting_description(
         'local_slbridge/apiendpoint',
-        'API Endpoint URL',
+        get_string('settingsapiendpoint', 'local_slbridge'),
         html_writer::tag('code', s($endpoint))
     ));
 
     $settings->add(new \local_slbridge\admin\kiosk_secret_setting(
         'local_slbridge/apikey',
-        'API Key',
-        'Generate, view, copy, or replace the secure kiosk API key.',
+        get_string('settingsapikey', 'local_slbridge'),
+        get_string('settingsapikeydesc', 'local_slbridge'),
         ''
     ));
 
     $settings->add(new admin_setting_configtext(
         'local_slbridge/objectuuid',
-        'Authorized kiosk object UUID',
-        'Enter the UUID of the trusted Second Life kiosk object.',
+        get_string('settingsobjectuuid', 'local_slbridge'),
+        get_string('settingsobjectuuiddesc', 'local_slbridge'),
         ''
     ));
 
 
     $settings->add(new admin_setting_configselect(
         'local_slbridge/kioskplatform',
-        'Authorized kiosk platform',
-        'Select the virtual world containing the authorized kiosk object.',
+        get_string('settingskioskplatform', 'local_slbridge'),
+        get_string('settingskioskplatformdesc', 'local_slbridge'),
         'secondlife',
         [
-            'secondlife' => 'Second Life',
-            'opensim' => 'OpenSimulator'
+            'secondlife' => get_string('wizard_second_life', 'local_slbridge'),
+            'opensim' => get_string('wizard_opensimulator', 'local_slbridge')
         ]
     ));
 
     $settings->add(new admin_setting_configtext(
         'local_slbridge/kioskgrid',
-        'Authorized kiosk grid',
-        'For Second Life use agni. For OpenSimulator enter the grid hostname and optional port, for example grid.example.org:8002.',
+        get_string('settingskioskgrid', 'local_slbridge'),
+        get_string('settingskioskgriddesc', 'local_slbridge'),
         'agni',
         PARAM_TEXT
     ));

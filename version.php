@@ -22,28 +22,10 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-// SLBridge: Simulator Learning Bridge.
-//
-// Copyright (C) 2026 Nellie Deutsch
-//
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
-// (at your option) any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program. If not, see <https://www.gnu.org/licenses/>.
-//
-
 // SLBridge, independently developed for Moodle 5.3.
 defined('MOODLE_INTERNAL') || die();
 $plugin->component = 'local_slbridge';
-$plugin->version = 2026120401;
+$plugin->version = 2026120900;
 $plugin->requires = 2026100501;
 $plugin->maturity = MATURITY_ALPHA;
-$plugin->release = '0.1.3 Alpha';
+$plugin->release = '0.1.5 Alpha';

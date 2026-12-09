@@ -22,40 +22,23 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-// SLBridge: Simulator Learning Bridge.
-//
-// Copyright (C) 2026 Nellie Deutsch
-//
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
-// (at your option) any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program. If not, see <https://www.gnu.org/licenses/>.
-//
 
 $string['pluginname'] = 'SLBridge';
 $string['slbridge:manage'] = 'Manage SLBridge course sessions';
 $string['slbridge:view'] = 'View SLBridge course activities';
-$string['privacy:metadata'] = 'SLBridge stores verified Second Life avatar identifiers and attendance records linked to Moodle accounts.';
+$string['privacy:metadata'] = 'SLBridge stores verified virtual world avatar identities, linking information, attendance and learning station participation records associated with Moodle accounts.';
 
 $string['privacy:metadata:userid'] = 'The Moodle user associated with the record.';
-$string['privacy:metadata:avataruuid'] = 'The Second Life avatar identifier.';
-$string['privacy:metadata:avatarname'] = 'The Second Life avatar name.';
+$string['privacy:metadata:avataruuid'] = 'The Second Life or OpenSimulator avatar identifier.';
+$string['privacy:metadata:avatarname'] = 'The Second Life or OpenSimulator avatar name.';
 $string['privacy:metadata:verifiedat'] = 'When the avatar was linked.';
 $string['privacy:metadata:revokedat'] = 'When the avatar link was revoked.';
 $string['privacy:metadata:codehash'] = 'A hashed temporary avatar linking code.';
-$string['privacy:metadata:firstseen'] = 'When attendance was first recorded.';
-$string['privacy:metadata:lastseen'] = 'When attendance was last recorded.';
-$string['privacy:metadata:local_slbridge_link'] = 'Stores Moodle user and Second Life avatar links.';
+$string['privacy:metadata:firstseen'] = 'When attendance or a learning station visit was first recorded.';
+$string['privacy:metadata:lastseen'] = 'When attendance or a learning station visit was last recorded.';
+$string['privacy:metadata:local_slbridge_link'] = 'Stores verified connections between Moodle users and virtual world avatars.';
 $string['privacy:metadata:local_slbridge_chal'] = 'Stores temporary avatar linking challenges.';
-$string['privacy:metadata:local_slbridge_attend'] = 'Stores Second Life attendance records.';
+$string['privacy:metadata:local_slbridge_attend'] = 'Stores attendance records from supported virtual worlds.';
 
 $string['stationname'] = 'Station name';
 $string['stationslurl'] = 'Second Life location (SLURL)';
@@ -66,7 +49,7 @@ $string['stations'] = 'Second Life learning stations';
 $string['addstation'] = 'Add learning station';
 $string['nostations'] = 'No learning stations have been configured.';
 
-$string['privacy:metadata:local_slbridge_visit'] = 'Stores student visits to Second Life learning stations.';
+$string['privacy:metadata:local_slbridge_visit'] = 'Stores participant visits to Second Life and OpenSimulator learning stations.';
 
 $string['virtualworldconnections'] = 'SLBridge Virtual World Connections';
 $string['connectionsintro'] = 'Connect your Second Life or OpenSimulator avatar once. Your verified connection remains available for future visits.';
@@ -104,11 +87,11 @@ $string['kioskdownloadinfo'] = 'The downloaded script contains your Moodle site 
 $string['kiosksetupinstructions'] = 'Create an object in {$a} and add the downloaded script. Generate a pairing code in Moodle. Touch the object and select Pair Object. Confirm the object in Moodle, generate its individual credential, insert the credential into the script, save it and select Activate.';
 $string['opensimrequirements'] = 'Your OpenSimulator grid must support llHMAC, llHTTPRequest, llGenerateKey and llJsonGetValue, and permit outbound HTTPS requests to Moodle.';
 
-$string['privacy:metadata:platform'] = 'The virtual world platform associated with an avatar.';
-$string['privacy:metadata:grid'] = 'The virtual world grid associated with an avatar.';
-$string['privacy:metadata:expiresat'] = 'The expiration time of an avatar linking challenge.';
-$string['privacy:metadata:usedat'] = 'The time an avatar linking challenge was confirmed.';
-$string['privacy:metadata:objectuuid'] = 'The identifier of the kiosk used for avatar verification.';
+$string['privacy:metadata:platform'] = 'The virtual world platform associated with the record.';
+$string['privacy:metadata:grid'] = 'The virtual world grid associated with the record.';
+$string['privacy:metadata:expiresat'] = 'The expiration time of a temporary linking or pairing request.';
+$string['privacy:metadata:usedat'] = 'The time a temporary linking or pairing request was used.';
+$string['privacy:metadata:objectuuid'] = 'The identifier of a registered or participating virtual world object.';
 $string['privacy:metadata:sessionid'] = 'The attendance session identifier.';
 $string['privacy:metadata:courseid'] = 'The Moodle course identifier.';
 $string['privacy:metadata:stationid'] = 'The virtual world learning station identifier.';
@@ -258,3 +241,142 @@ $string['serviceinvalidcourse'] = 'Invalid course';
 $string['servicecoursenotfound'] = 'Course not found';
 $string['servicemanualcompletion'] = 'Manual completion';
 $string['serviceautomaticcompletion'] = 'Automatic completion using Moodle conditions';
+$string['settingsheading'] = 'SLBridge (Simulator Learning Bridge)';
+$string['settingsapiendpoint'] = 'API Endpoint URL';
+$string['settingsapikey'] = 'API Key';
+$string['settingsapikeydesc'] = 'Generate, view, copy, or replace the secure kiosk API key.';
+$string['settingsobjectuuid'] = 'Authorized kiosk object UUID';
+$string['settingsobjectuuiddesc'] = 'Enter the UUID of the trusted Second Life kiosk object.';
+$string['settingskioskplatform'] = 'Authorized kiosk platform';
+$string['settingskioskplatformdesc'] = 'Select the virtual world containing the authorized kiosk object.';
+$string['settingskioskgrid'] = 'Authorized kiosk grid';
+$string['settingskioskgriddesc'] = 'For Second Life use agni. For OpenSimulator enter the grid hostname and optional port, for example grid.example.org:8002.';
+$string['wizardmsg_catalogheading'] = 'Moodle Activities and Resources';
+$string['wizardmsg_cataloghelp'] = 'Completion-enabled activities and resources in the selected Moodle course. Moodle retains control of completion conditions and course completion.';
+$string['wizardmsg_viewcontent'] = 'Select a Moodle course to view its content.';
+$string['wizardmsg_completiondisabled'] = 'Activity completion tracking is not enabled for this course.';
+$string['wizardmsg_pickerhelp'] = 'Choose one or more attendance sessions, activities, resources, or course completion items.';
+$string['wizardmsg_pickitems'] = 'Select Moodle items';
+$string['wizardmsg_recordingnotice'] = 'Selecting items does not override Moodle completion conditions. Multi-item recording is not yet enabled.';
+$string['wizardmsg_attendancegroup'] = 'Attendance Sessions';
+$string['wizardmsg_activitygroup'] = 'Activities and Resources';
+$string['wizardmsg_coursegroup'] = 'Course Completion';
+$string['wizardmsg_coursecompletion'] = 'Course completion';
+$string['wizardmsg_active'] = ' (Active)';
+$string['wizardmsg_multirecording'] = 'Multiple Moodle items can be selected, but recording them requires the next SLBridge API implementation.';
+$string['wizardmsg_choosecourse'] = 'Select a Moodle course';
+$string['wizardmsg_noattendance'] = 'No SLBridge attendance sessions exist yet. You can still prepare a kiosk for avatar linking.';
+$string['wizardmsg_courseloadfailed'] = 'Unable to load courses';
+$string['wizardmsg_sessionloadfailed'] = 'Unable to load sessions';
+$string['wizardmsg_includekey'] = 'Select the option to include your saved API key before preparing a ready-to-use kiosk script. Only do this for an object you own and control.';
+$string['wizardmsg_savedkeyrequired'] = 'A valid saved API key is required. Save your key in Moodle first.';
+$string['wizardmsg_scriptcopied'] = 'Script copied. Paste it into a new script in the Contents tab of your kiosk object.';
+$string['wizardmsg_founditems'] = 'Completion-enabled activities and resources found: {$a}';
+$string['wizardmsg_selectedcount'] = 'Moodle items selected: {$a}';
+$string['wizardmsg_preparedplatform'] = 'Script prepared for {$a}. Review it, then click Copy Kiosk Script.';
+$string['wizardmsg_privatekeywarning'] = 'Warning: the script contains your private API key.';
+$string['wizardmsg_addkeyprivately'] = 'Add your API key privately before activating the kiosk.';
+
+$string['apiresponse_activation_failed'] = 'Activation failed';
+$string['apiresponse_awaiting_teacher_approval'] = 'Awaiting teacher approval';
+$string['apiresponse_invalid_activation_request'] = 'Invalid activation request';
+$string['apiresponse_invalid_object_identity'] = 'Invalid object identity';
+$string['apiresponse_invalid_pairing_code'] = 'Invalid pairing code';
+$string['apiresponse_invalid_request_size'] = 'Invalid request size';
+$string['apiresponse_object_activated'] = 'Object activated';
+$string['apiresponse_object_identity_mismatch'] = 'Object identity mismatch';
+$string['apiresponse_pairing_unavailable'] = 'Pairing unavailable';
+$string['apiresponse_service_busy'] = 'Service busy';
+$string['apiresponse_station_visit_recorded'] = 'Station visit recorded';
+$string['apiresponse_too_many_attempts'] = 'Too many attempts';
+$string['apiresponse_too_many_pairing_attempts'] = 'Too many pairing attempts';
+$string['apiresponse_unsupported_object_action'] = 'Unsupported object action';
+$string['apiresponse_visit_not_eligible'] = 'Visit not eligible';
+
+$string['privacy:metadata:local_slbridge_station'] = 'Shared course learning station configuration.';
+$string['privacy:metadata:local_slbridge_object'] = 'Registered virtual world objects and protected authentication credentials.';
+$string['privacy:metadata:local_slbridge_pairing'] = 'Temporary requests to register virtual world objects.';
+$string['privacy:metadata:stationname'] = 'The configured learning station name.';
+$string['privacy:metadata:stationlocation'] = 'The configured virtual world location of a learning station.';
+$string['privacy:metadata:coursemoduleid'] = 'The associated Moodle course module identifier.';
+$string['privacy:metadata:assessment'] = 'The configured assessment method.';
+$string['privacy:metadata:maxgrade'] = 'The configured maximum grade.';
+$string['privacy:metadata:enabled'] = 'Whether the configuration or object is enabled.';
+$string['privacy:metadata:timecreated'] = 'The record creation time.';
+$string['privacy:metadata:timemodified'] = 'The record modification time.';
+$string['privacy:metadata:credentialhash'] = 'A protected object credential hash.';
+$string['privacy:metadata:credentialenc'] = 'An encrypted object authentication credential.';
+$string['privacy:metadata:objectstatus'] = 'The registration status of the virtual world object.';
+$string['privacy:metadata:pairingcodehash'] = 'A hashed temporary object pairing code.';
+$string['taskcleanupexpiredrequests'] = 'Clean up expired SLBridge requests';
+
+$string['linkerror1'] = 'Avatar linking is busy. Please try again.';
+$string['linkerror2'] = 'Invalid or expired challenge';
+$string['linkerror3'] = 'Invalid avatar platform or grid';
+$string['linkerror4'] = 'This avatar is already linked';
+$string['linkpagetitle'] = 'SLBridge Virtual World Avatar Linking';
+$string['linksuccessnotice'] = 'Avatar linked successfully.';
+$string['linkparagraph7'] = 'Generate a one-time code in Moodle Preferences. Enter it once in your Second Life or OpenSimulator kiosk, then return to Moodle to confirm your avatar. Codes expire after 10 minutes. Once confirmed, your avatar remains linked for future visits. You do not need another code unless the connection is revoked.';
+$string['linkparagraph8'] = 'One-time linking code: ';
+$string['linkparagraph9'] = 'Pending avatar: ';
+$string['mylinkedavatars'] = 'My linked avatars';
+$string['linkremainingerror1'] = 'Avatar verification kiosk is no longer authorized.';
+
+$string['clipboardcopied'] = 'Copied successfully.';
+$string['clipboardfallback'] = 'The text is selected. Press Command+C on Mac or Ctrl+C on Windows to copy it.';
+$string['copycoursekioskscript'] = 'Copy Kiosk Script';
+$string['copyavatarlinkcode'] = 'Copy Linking Code';
+$string['avatarlinkpurpose'] = 'Connecting your avatar allows Moodle to recognise you when you participate in virtual world learning activities. You do not need a new Moodle account.';
+$string['avatarlinksteps'] = '1. Generate your personal linking code below. 2. Click Copy Linking Code. 3. Return to your virtual world viewer, touch the SLBridge kiosk and select Link Avatar. 4. Paste your code and submit it. 5. Return here, check your connection and confirm your avatar.';
+$string['avatarlinkcodeinstructions'] = 'Your personal code is ready. Copy it and paste it into the Link Avatar dialog in your virtual world viewer. The code expires after 10 minutes. Never share it with anyone.';
+$string['avatarlinkcheck'] = 'Check My Connection';
+$string['avatarlinkwaiting'] = 'Waiting for your virtual world kiosk. After submitting your code in the viewer, click Check My Connection below.';
+$string['avatarlinkpending'] = 'Your avatar has been received. Confirm the avatar below to complete your connection.';
+$string['avatarlinkreturncourse'] = 'Return to Course';
+$string['avatarlinkmycourses'] = 'Return to My Courses';
+$string['avatarlinkgenerate'] = 'Generate Linking Code';
+$string['avatarlinkconfirm'] = 'Confirm My Avatar';
+$string['avatarlinkconfirmed'] = 'Your avatar is successfully connected to Moodle. You can now return to your course.';
+$string['coursekioskcopyhelp'] = 'Click Copy Kiosk Script. In your virtual world viewer, edit an object you own, open its Contents tab, create a new script and replace its contents with the copied script. Save the script.';
+$string['coursekioskpairhelp'] = 'Next, generate a pairing code on this page. Touch your object in the virtual world and select Pair Object. Paste the pairing code. Return to Moodle and confirm the object. Follow the remaining credential and activation instructions.';
+
+$string['kioskactiveconfirmed'] = 'Your learning station kiosk is active.';
+$string['kioskreadytoactivate'] = 'Your kiosk is ready for activation';
+$string['kioskcredentialready'] = 'Object approved and credential configured. You do not need another pairing code.';
+$string['copyconfiguredkiosk'] = 'Copy Configured Kiosk Script';
+$string['kioskactivationinstructions'] = 'Replace the entire existing script in your virtual world object with the configured script. Save it, touch the object and select Activate. Then return here and check activation.';
+$string['kioskcredentialprivate'] = 'This script contains a private object credential. Keep the script private and do not share it with participants.';
+$string['checkkioskactivation'] = 'Check Kiosk Activation';
+$string['returnlearningstations'] = 'Return to Learning Stations';
+
+$string['teacherdashboard'] = 'SLBridge Teacher Dashboard';
+$string['teacherdashboardintro'] = 'Manage your virtual world learning stations, kiosks and participation from one place.';
+$string['dashboardstationcount'] = 'Learning stations';
+$string['dashboardactivecount'] = 'Active kiosks';
+$string['dashboardpendingcount'] = 'Pending objects';
+$string['dashboardstations'] = 'Learning Stations';
+$string['dashboardstationshelp'] = 'View and manage your virtual world learning stations.';
+$string['dashboardaddstation'] = 'Add Learning Station';
+$string['dashboardaddstationhelp'] = 'Create a learning location in Second Life or OpenSimulator.';
+$string['dashboardworldsettings'] = 'Virtual World Settings';
+$string['dashboardworldsettingshelp'] = 'Choose the virtual worlds supported by this course.';
+$string['dashboardattendance'] = 'Attendance Sessions';
+$string['dashboardattendancehelp'] = 'Manage course attendance sessions and review attendance records.';
+$string['dashboardtestavatar'] = 'Test My Avatar Connection';
+$string['dashboardtestavatarhelp'] = 'Connect your own avatar and experience the participant workflow.';
+$string['dashboardkiosks'] = 'Learning Station Kiosks';
+$string['dashboardstationdisabled'] = 'This learning station is disabled.';
+$string['dashboardstationactive'] = 'This learning station has an active kiosk.';
+$string['dashboardstationnotactive'] = 'This learning station does not have an active kiosk yet.';
+$string['dashboardobjectsummary'] = 'Active kiosks: {$a->active}. Pending objects: {$a->pending}.';
+$string['dashboardmanagekiosk'] = 'Manage Kiosk';
+
+$string['updateactivekiosk'] = 'Update Existing Kiosk';
+$string['updateactivekioskhelp'] = 'Update your existing kiosk without registering it again. Your current object connection and credential will be preserved.';
+$string['prepareupdatedkiosk'] = 'Prepare Updated Kiosk Script';
+$string['copyupdatedkiosk'] = 'Copy Updated Kiosk Script';
+$string['updatedkioskready'] = 'Your updated script is ready. Copy it and replace the existing script inside your virtual world kiosk. Save the script and touch the kiosk. You do not need to pair or activate it again.';
+$string['updatedkioskprivate'] = 'This script contains a private object credential. Do not share it with participants or publish it.';
+$string['updatecredentialmissing'] = 'The existing object credential is unavailable.';
+
+$string['prepareconfiguredkiosk'] = 'Prepare Configured Kiosk Script';

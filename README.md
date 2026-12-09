@@ -33,6 +33,34 @@ Compatibility with earlier Moodle releases has not been verified.
 
 You can install SLBridge and configure its Moodle settings without a virtual world account. Avatar linking and kiosk features require an account in Second Life or on an OpenSimulator grid. The person setting up the kiosk needs permission to place and run the scripted kiosk object there.
 
+## External services and virtual world requirements
+
+SLBridge integrates with independently operated Second Life and
+OpenSimulator environments.
+
+Installing and configuring the Moodle plugin does not require a
+virtual world account or a subscription to a developer-operated service.
+
+Using avatar linking, attendance and learning station features requires
+access to a compatible virtual world and permission to place and run
+scripted objects.
+
+Second Life and individual OpenSimulator grid operators may have
+their own account requirements, terms, privacy policies and fees.
+
+SLBridge does not control these external platforms.
+
+The virtual world kiosk communicates with the configured Moodle
+installation over HTTPS. Requests can contain avatar identifiers,
+avatar names, object identifiers, platform and grid information,
+linking information and participation data.
+
+Administrators must inform participants about the information
+processed by their Moodle installation and selected virtual world.
+
+Kiosk credentials must remain private and must not be included
+in publicly distributed configured scripts.
+
 ## Installation
 
 1. Install the local_slbridge plugin through Moodle administration.
@@ -116,6 +144,25 @@ attendance and station participation records.
 
 The Moodle Privacy API supports personal and course contexts.
 
+### Temporary security caches
+
+SLBridge uses temporary Moodle application caches for API
+rate limiting and duplicate request prevention.
+
+Rate limiting can use SHA-256 hashes derived from kiosk
+identifiers and source IP addresses. These hashes are used
+for security purposes and are not treated as anonymous data.
+
+The rate limiting cache has a configured lifetime of 600
+seconds. The request replay protection cache has a configured
+lifetime of 660 seconds.
+
+Actual cache storage and expiration behavior depend on the
+Moodle cache configuration and selected cache store.
+
+These caches are not used for advertising, profiling or
+participant analytics.
+
 ## Backup and restore
 
 Course configuration backup and restore support includes
@@ -131,7 +178,7 @@ are not currently included in course restoration.
 
 ## Release status
 
-0.1.2 Alpha development candidate.
+Alpha development candidate. See version.php for the current release.
 
 PHP syntax validation and independent HMAC verification
 have passed.
@@ -153,6 +200,44 @@ Integrating Technology and AI in Education
 
 https://integrating-technology.org/
 
-Plugin downloads:
 
-https://integrating-technology.org/plugins/
+
+
+### Temporary request retention
+
+SLBridge provides an hourly Moodle scheduled task that removes
+temporary avatar linking challenges and object pairing requests
+more than 24 hours after their expiration.
+
+Actual cleanup timing depends on the Moodle cron configuration.
+
+Expired requests cannot be used for linking or pairing.
+
+Verified avatar connections, registered objects, learning stations,
+attendance records and grades are not removed by this task.
+
+Learning stations and registered objects are shared course
+configuration. They do not store a direct Moodle owner user ID.
+Their identifiers and locations may nevertheless be indirectly
+associated with people.
+
+Individual privacy deletion requests do not automatically remove
+shared course infrastructure. Course deletion removes the associated
+stations, objects, pairing requests and participation records.
+
+Authentication credentials and pairing code hashes must not be
+included in participant privacy exports.
+
+## Release validation
+
+This Alpha release has been tested on Moodle 5.3.1 with MySQL 8.4.
+
+Validation includes fresh installation, XMLDB schema validation,
+administration page rendering, Moodle External Services,
+JavaScript initialization, kiosk script generation and clipboard
+copying for Second Life and OpenSimulator, and individual and
+course privacy deletion.
+
+PostgreSQL compatibility, full PHPUnit execution, complete privacy
+export content verification, historical version upgrades and live
+in-world communication have not been fully verified for this release.

@@ -22,23 +22,6 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-// SLBridge: Simulator Learning Bridge.
-//
-// Copyright (C) 2026 Nellie Deutsch
-//
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
-// (at your option) any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program. If not, see <https://www.gnu.org/licenses/>.
-//
 
 // SLBridge Object API v2.
 define('NO_DEBUG_DISPLAY', true);
@@ -63,7 +46,7 @@ function local_slbridge_object_reply(
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' ||
     !is_https()) {
-    local_slbridge_object_reply(400, false, 'HTTPS POST required');
+    local_slbridge_object_reply(400, false, get_string('apiresponse_https_post_required', 'local_slbridge'));
 }
 
 $objectuuid = strtolower(trim(
@@ -76,7 +59,7 @@ $claimeduuid = strtolower(trim(
 
 if ($objectuuid === '' || $claimeduuid === '' ||
     !hash_equals($objectuuid, $claimeduuid)) {
-    local_slbridge_object_reply(403, false, 'Object identity mismatch');
+    local_slbridge_object_reply(403, false, get_string('apiresponse_object_identity_mismatch', 'local_slbridge'));
 }
 
 $timestamp = $_SERVER['HTTP_X_SLBRIDGE_TIMESTAMP'] ?? '';
@@ -86,7 +69,7 @@ $signature = $_SERVER['HTTP_X_SLBRIDGE_SIGNATURE'] ?? '';
 $body = file_get_contents('php://input');
 
 if ($body === false || strlen($body) > 8192) {
-    local_slbridge_object_reply(413, false, 'Invalid request size');
+    local_slbridge_object_reply(413, false, get_string('apiresponse_invalid_request_size', 'local_slbridge'));
 }
 
 $object = \local_slbridge\object_request::verify(
@@ -98,7 +81,7 @@ $object = \local_slbridge\object_request::verify(
 );
 
 if (!$object) {
-    local_slbridge_object_reply(403, false, 'Authentication failed');
+    local_slbridge_object_reply(403, false, get_string('apiresponse_authentication_failed', 'local_slbridge'));
 }
 
 
@@ -116,15 +99,15 @@ if (preg_match(
 
     if (!$recorded) {
         local_slbridge_object_reply(
-            403, false, 'Visit not eligible'
+            403, false, get_string('apiresponse_visit_not_eligible', 'local_slbridge')
         );
     }
 
     local_slbridge_object_reply(
-        200, true, 'Station visit recorded'
+        200, true, get_string('apiresponse_station_visit_recorded', 'local_slbridge')
     );
 }
 
 local_slbridge_object_reply(
-    400, false, 'Unsupported object action'
+    400, false, get_string('apiresponse_unsupported_object_action', 'local_slbridge')
 );

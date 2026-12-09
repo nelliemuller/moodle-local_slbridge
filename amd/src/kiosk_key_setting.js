@@ -1,6 +1,32 @@
-/** Initialize the SLBridge API key setting. */
-export const init = (config) => {
+import {getStrings} from 'core/str';
+/**
+ * Initialize the SLBridge API key setting.
+ * @param {Object} config
+ */
+export const init = async(config) => {
+    const keys = [
+        "keyview",
+        "keyhide",
+        "keyunchanged",
+        "keyreplaceinstruction",
+        "keyconfirmfirst",
+        "keygenerationunavailable",
+        "keysavewhenready",
+        "keycleared",
+        "keygeneratedcopied",
+        "keysavedcopied",
+        "keycopyfallback",
+    ];
+    const values = await getStrings(keys.map(key => ({
+        key,
+        component: "local_slbridge"
+    })));
+    config.strings = Object.fromEntries(keys.map((key, index) => [key, values[index]]));
+
     (function(config) {
+        /**
+         *
+         */
         function initialize() {
             const byId = id => document.getElementById(id);
             const hidden = byId(config.fieldid);
@@ -22,16 +48,27 @@ export const init = (config) => {
             const savedValue = config.saved ? visible.value : '';
             let generated = false;
 
+            /**
+             *
+             */
             function reset() {
                 hidden.value = '';
                 visible.value = savedValue;
                 visible.type = 'password';
                 generated = false;
 
-                if (confirm) confirm.checked = false;
-                if (panel) panel.style.display = 'none';
-                if (replace) replace.style.display = '';
-                if (view) view.textContent = config.strings.keyview;
+                if (confirm) {
+ confirm.checked = false;
+}
+                if (panel) {
+ panel.style.display = 'none';
+}
+                if (replace) {
+ replace.style.display = '';
+}
+                if (view) {
+ view.textContent = config.strings.keyview;
+}
 
                 copy.style.display = 'none';
                 clear.style.display = 'none';
@@ -104,7 +141,9 @@ export const init = (config) => {
                 clear.addEventListener('click', function() {
                     if (config.saved) {
                         reset();
-                        if (view) view.style.display = '';
+                        if (view) {
+ view.style.display = '';
+}
                     } else {
                         hidden.value = '';
                         visible.value = '';
@@ -121,13 +160,17 @@ export const init = (config) => {
             if (cancel) {
                 cancel.addEventListener('click', function() {
                     reset();
-                    if (view) view.style.display = '';
+                    if (view) {
+ view.style.display = '';
+}
                 });
             }
 
             if (copy) {
                 copy.addEventListener('click', async function() {
-                    if (!visible.value) return;
+                    if (!visible.value) {
+ return;
+}
 
                     try {
                         await navigator.clipboard.writeText(visible.value);

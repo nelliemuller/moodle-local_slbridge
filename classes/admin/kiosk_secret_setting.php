@@ -233,19 +233,6 @@ class kiosk_secret_setting extends \admin_setting_configpasswordunmask {
             $config = [
                 'fieldid' => $id,
                 'saved' => $saved,
-                'strings' => [
-                    'keyview' => \get_string('keyview', 'local_slbridge'),
-                    'keyhide' => \get_string('keyhide', 'local_slbridge'),
-                    'keyunchanged' => \get_string('keyunchanged', 'local_slbridge'),
-                    'keyreplaceinstruction' => \get_string('keyreplaceinstruction', 'local_slbridge'),
-                    'keyconfirmfirst' => \get_string('keyconfirmfirst', 'local_slbridge'),
-                    'keygenerationunavailable' => \get_string('keygenerationunavailable', 'local_slbridge'),
-                    'keysavewhenready' => \get_string('keysavewhenready', 'local_slbridge'),
-                    'keycleared' => \get_string('keycleared', 'local_slbridge'),
-                    'keygeneratedcopied' => \get_string('keygeneratedcopied', 'local_slbridge'),
-                    'keysavedcopied' => \get_string('keysavedcopied', 'local_slbridge'),
-                    'keycopyfallback' => \get_string('keycopyfallback', 'local_slbridge'),
-                ],
             ];
 
             $PAGE->requires->js_call_amd(

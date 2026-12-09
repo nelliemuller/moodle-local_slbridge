@@ -160,6 +160,46 @@ final class avatar_kiosk {
         );
     }
 
+
+    /**
+     * Determine permissions for a verified avatar in its kiosk course.
+     *
+     * @param \stdClass $kiosk Registered course kiosk.
+     * @param int $userid Verified Moodle user ID.
+     * @return array Course-specific permissions.
+     */
+    public static function permissions(
+        \stdClass $kiosk,
+        int $userid
+    ): array {
+        $permissions = [
+            'canmanage' => false,
+            'canparticipate' => false,
+        ];
+
+        if (!self::eligible($kiosk, $userid)) {
+            return $permissions;
+        }
+
+        $context = \context_course::instance(
+            (int)$kiosk->courseid
+        );
+
+        $permissions['canmanage'] = has_capability(
+            'local/slbridge:manage',
+            $context,
+            $userid
+        );
+
+        $permissions['canparticipate'] = has_capability(
+            'local/slbridge:view',
+            $context,
+            $userid
+        );
+
+        return $permissions;
+    }
+
     public static function legacy_matches(
         string $objectuuid,
         string $platform,

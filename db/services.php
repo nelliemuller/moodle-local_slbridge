@@ -15,7 +15,7 @@
 // along with Moodle. If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * SLBridge source file (completion_catalog.php).
+ * SLBridge external service declarations.
  *
  * @package    local_slbridge
  * @copyright  2026 Nellie Deutsch
