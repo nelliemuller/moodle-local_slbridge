@@ -116,7 +116,9 @@ if ($hassiteconfig) {
         PARAM_TEXT
     ));
 
-    $PAGE->requires->css(new moodle_url('/local/slbridge/admin_guide.css'));
+    if (!$PAGE->requires->is_head_done()) {
+        $PAGE->requires->css(new moodle_url('/local/slbridge/admin_guide.css'));
+    }
 
     $ADMIN->add('localplugins', $settings);
 }

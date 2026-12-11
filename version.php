@@ -25,7 +25,7 @@
 // SLBridge, independently developed for Moodle 5.3.
 defined('MOODLE_INTERNAL') || die();
 $plugin->component = 'local_slbridge';
-$plugin->version = 2026120900;
+$plugin->version = 2026121100;
 $plugin->requires = 2026100501;
 $plugin->maturity = MATURITY_ALPHA;
-$plugin->release = '0.1.5 Alpha';
+$plugin->release = '0.1.6 Alpha';
