@@ -61,7 +61,7 @@ final class object_lifecycle {
 
         if (!$lock) {
             throw new \RuntimeException(
-                'Object revocation is busy'
+                get_string('objectrevocationbusy', 'local_slbridge')
             );
         }
 

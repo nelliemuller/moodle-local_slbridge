@@ -190,7 +190,7 @@ final class station_visit_service {
 
         if ($result !== GRADE_UPDATE_OK) {
             throw new \moodle_exception(
-                'Failed to award SLBridge participation grade'
+                'participationgradefailed', 'local_slbridge'
             );
         }
     }

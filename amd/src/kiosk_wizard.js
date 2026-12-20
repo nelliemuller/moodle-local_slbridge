@@ -9,7 +9,7 @@ import Ajax from 'core/ajax';
 const request = async(methodname, courseid) => {
     const data = await Ajax.call([{methodname, args: {courseid: Number(courseid)}}])[0];
     if (!data.ok) {
-        throw new Error('Invalid Moodle response');
+        throw new Error(await getString('wizardinvalidresponse', 'local_slbridge'));
     }
     return data;
 };
@@ -126,7 +126,7 @@ export const init = async(config) => {
                     }
 
                     if (!data.ok) {
-                        throw new Error('Invalid response');
+                        throw new Error(await getString('wizardinvalidresponse', 'local_slbridge'));
                     }
 
                     if (!data.completionenabled) {
@@ -148,8 +148,11 @@ export const init = async(config) => {
 
                         const details = document.createElement('div');
                         details.className = 'text-muted small';
-                        details.textContent =
-                            item.module + ' | ' + item.description;
+                        const moduleLabel = await getString('modulename', 'mod_' + item.module);
+                        if (current !== generation) {
+                            return;
+                        }
+                        details.textContent = moduleLabel + ' | ' + item.description;
 
                         row.append(name, details);
                         list.appendChild(row);

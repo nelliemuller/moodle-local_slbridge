@@ -11,6 +11,7 @@ export const init = async(config) => {
         "keyreplaceinstruction",
         "keyconfirmfirst",
         "keygenerationunavailable",
+        "keygeneratedcopy",
         "keysavewhenready",
         "keycleared",
         "keygeneratedcopied",
@@ -132,7 +133,7 @@ export const init = async(config) => {
                     clear.style.display = 'inline-block';
 
                     status.textContent =
-                        'API key generated. Copy it now. '
+                        config.strings.keygeneratedcopy + ' '
                         + config.strings.keysavewhenready;
                 });
             }

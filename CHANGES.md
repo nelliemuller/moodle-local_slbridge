@@ -1,3 +1,10 @@
+# Version 0.1.7 Alpha (2026122000)
+
+* Address Moodle Marketplace review MMR-728: translate remaining Moodle interface messages and errors.
+* Add required GPL headers to the three Mustache templates.
+* Remove two obsolete AJAX entry points; retain their External Services.
+* Align release information with README and Marketplace listing.
+
 # Version 0.1.2 Alpha
 
 * Improved kiosk HTTP response handling.

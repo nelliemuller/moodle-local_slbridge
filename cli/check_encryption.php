@@ -46,14 +46,14 @@ if (!$configfound) {
     exit(1);
 }
 
-echo "SLBridge encryption configuration check\n";
+echo get_string('clichecktitle', 'local_slbridge') . PHP_EOL;
 
 if (!extension_loaded('sodium')) {
-    fwrite(STDERR, "PHP Sodium extension is unavailable.\n");
+    fwrite(STDERR, get_string('cliphpsodiumunavailable', 'local_slbridge') . PHP_EOL);
     exit(1);
 }
 
-echo "PHP Sodium: AVAILABLE\n";
+echo get_string('cliphpsodiumavailable', 'local_slbridge') . PHP_EOL;
 
 try {
     $key = \local_slbridge\credential_key::get();
@@ -75,26 +75,26 @@ try {
     if (!is_string($decrypted) ||
         !hash_equals($test, $decrypted)) {
         throw new \RuntimeException(
-            'Encryption round-trip verification failed.'
+            get_string('cliroundtripfailed', 'local_slbridge')
         );
     }
 
     unset($key, $test, $encrypted, $decrypted);
 
-    echo "Encryption key configuration: VALID\n";
-    echo "Encryption and decryption: PASSED\n";
-    echo "No credentials displayed or modified.\n";
+    echo get_string('clikeyconfigurationvalid', 'local_slbridge') . PHP_EOL;
+    echo get_string('cliroundtrippassed', 'local_slbridge') . PHP_EOL;
+    echo get_string('clinocredentialmodified', 'local_slbridge') . PHP_EOL;
     exit(0);
 
 } catch (\Throwable $exception) {
     fwrite(
         STDERR,
-        "SLBridge encryption configuration check failed.\n"
+        get_string('clicheckfailed', 'local_slbridge') . PHP_EOL
     );
 
     fwrite(
         STDERR,
-        "Review the administrator instructions in ENCRYPTION.md.\n"
+        get_string('clireviewinstructions', 'local_slbridge') . PHP_EOL
     );
 
     exit(1);

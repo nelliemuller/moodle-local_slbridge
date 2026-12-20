@@ -44,7 +44,7 @@ final class grade_service {
 
         if ($maxgrade <= 0 || $maxgrade > 1000) {
             throw new \invalid_parameter_exception(
-                'Invalid station maximum grade'
+                get_string('invalidmaxgrade', 'local_slbridge')
             );
         }
 
@@ -87,7 +87,7 @@ final class grade_service {
 
             if ($result !== GRADE_UPDATE_OK) {
                 throw new \moodle_exception(
-                    'Unable to synchronize SLBridge grade item'
+                    'gradesyncfailed', 'local_slbridge'
                 );
             }
 
@@ -95,7 +95,7 @@ final class grade_service {
 
             if (!$item) {
                 throw new \moodle_exception(
-                    'SLBridge grade item not found'
+                    'gradeitemnotfound', 'local_slbridge'
                 );
             }
 
@@ -129,7 +129,7 @@ final class grade_service {
 
         if ($maxgrade <= 0 || $maxgrade > 1000) {
             throw new \invalid_parameter_exception(
-                'Invalid station maximum grade'
+                get_string('invalidmaxgrade', 'local_slbridge')
             );
         }
 

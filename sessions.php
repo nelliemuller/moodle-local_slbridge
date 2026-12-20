@@ -31,8 +31,8 @@ $context = context_course::instance($courseid);
 require_capability('local/slbridge:manage',$context);
 $PAGE->set_url(new moodle_url('/local/slbridge/sessions.php',['courseid'=>$courseid]));
 $PAGE->set_context($context);
-$PAGE->set_title('Second Life attendance sessions');
-$PAGE->set_heading(format_string($course->fullname) . ': Second Life sessions');
+$PAGE->set_title(get_string('sessionpagetitle', 'local_slbridge'));
+$PAGE->set_heading(get_string('sessionpageheading', 'local_slbridge', format_string($course->fullname)));
 if ($_SERVER['REQUEST_METHOD'] === 'POST' &&
     optional_param('create', 0, PARAM_BOOL)) {
  require_sesskey();
@@ -40,17 +40,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' &&
  $starts = required_param('starts',PARAM_INT);
  $ends = required_param('ends',PARAM_INT);
  $region = optional_param('region','',PARAM_TEXT);
- if ($starts >= $ends || $ends - $starts > 86400 || $ends < time()) { throw new moodle_exception('Invalid session times'); }
+ if ($starts >= $ends || $ends - $starts > 86400 || $ends < time()) { throw new moodle_exception('invalidsessiontimes', 'local_slbridge'); }
  $DB->insert_record('local_slbridge_session',(object)['courseid'=>$courseid,'teacherid'=>$USER->id,'title'=>$title,'starts'=>$starts,'ends'=>$ends,'region'=>$region]);
  redirect(new moodle_url('/local/slbridge/sessions.php',['courseid'=>$courseid]));
 }
 echo $OUTPUT->header();
-echo html_writer::tag('p','Create a session with Unix timestamps (UTC seconds). For initial testing, attendance is recorded when a linked avatar touches the trusted kiosk.');
+echo html_writer::tag('p',get_string('sessioninstructions', 'local_slbridge'));
 echo '<form method="post"><input type="hidden" name="courseid" value="'.(int)$courseid.'"><input type="hidden" name="sesskey" value="'.s(sesskey()).'"><input type="hidden" name="create" value="1">';
-echo 'Title <input name="title" required maxlength="255"> Start (Unix timestamp) <input type="number" name="starts" value="'.(time()-60).'" required> End (Unix timestamp) <input type="number" name="ends" value="'.(time()+3600).'" required> Region (optional) <input name="region"><button type="submit">Create session</button></form>';
+echo s(get_string('sessiontitle', 'local_slbridge')) . ' <input name="title" required maxlength="255"> ' . s(get_string('sessionstart', 'local_slbridge')) . ' <input type="number" name="starts" value="'.(time()-60).'" required> ' . s(get_string('sessionend', 'local_slbridge')) . ' <input type="number" name="ends" value="'.(time()+3600).'" required> ' . s(get_string('sessionregionoptional', 'local_slbridge')) . ' <input name="region"><button type="submit">' . s(get_string('sessioncreate', 'local_slbridge')) . '</button></form>';
 foreach ($DB->get_records('local_slbridge_session',['courseid'=>$courseid],'id DESC') as $session) {
- echo html_writer::tag('h3',s($session->title).' (session #'.(int)$session->id.')');
- echo html_writer::tag('p',userdate($session->starts).' to '.userdate($session->ends).' | Region: '.s($session->region));
+ echo html_writer::tag('h3',s(get_string('sessionlisttitle', 'local_slbridge', (object)[
+     'title' => $session->title, 'id' => (int)$session->id])));
+ echo html_writer::tag('p',s(get_string('sessionlistdetails', 'local_slbridge', (object)[
+     'start' => userdate($session->starts), 'end' => userdate($session->ends),
+     'region' => $session->region])));
  $rows = $DB->get_records('local_slbridge_attend',['sessionid'=>$session->id]);
  foreach ($rows as $a) { $user = core_user::get_user($a->userid); echo html_writer::tag('p',s(fullname($user)).' | '.userdate($a->firstseen)); }
 }

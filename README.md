@@ -178,7 +178,9 @@ are not currently included in course restoration.
 
 ## Release status
 
-Alpha development candidate. See version.php for the current release.
+Current release: 0.1.7 Alpha (2026122000).
+
+Alpha development candidate.
 
 PHP syntax validation and independent HMAC verification
 have passed.
@@ -230,7 +232,7 @@ included in participant privacy exports.
 
 ## Release validation
 
-This Alpha release has been tested on Moodle 5.3.1 with MySQL 8.4.
+The preceding Alpha release was tested on Moodle 5.3.1 with MySQL 8.4.
 
 Validation includes fresh installation, XMLDB schema validation,
 administration page rendering, Moodle External Services,

@@ -54,9 +54,9 @@ class station_form extends \moodleform {
             'select', 'assessment',
             get_string('stationassessment', 'local_slbridge'),
             [
-                'attendance' => 'Attendance only',
-                'automatic' => 'Automatic participation grade',
-                'activity' => 'Moodle activity assessment'
+                'attendance' => get_string('assessmentattendance', 'local_slbridge'),
+                'automatic' => get_string('assessmentautomatic', 'local_slbridge'),
+                'activity' => get_string('assessmentactivity', 'local_slbridge')
             ]
         );
 
@@ -80,7 +80,7 @@ class station_form extends \moodleform {
                 }
 
                 $activities[$cm->id] =
-                    $cm->modname . ': ' . $cm->name;
+                    get_string('modulename', 'mod_' . $cm->modname) . ': ' . $cm->name;
             }
         }
 
@@ -112,12 +112,12 @@ class station_form extends \moodleform {
 
         $modes = ['attendance', 'automatic', 'activity'];
         if (!in_array($data['assessment'] ?? '', $modes, true)) {
-            $errors['assessment'] = 'Invalid assessment method.';
+            $errors['assessment'] = get_string('invalidassessment', 'local_slbridge');
         }
 
         $grade = (float)($data['maxgrade'] ?? 0);
         if ($grade < 0 || $grade > 1000) {
-            $errors['maxgrade'] = 'Enter a grade between 0 and 1000.';
+            $errors['maxgrade'] = get_string('invalidstationgrade', 'local_slbridge');
         }
 
         $courseid = (int)($this->_customdata['courseid'] ?? 0);
@@ -129,15 +129,15 @@ class station_form extends \moodleform {
                     '', $cmid, $courseid, false, MUST_EXIST
                 );
                 if ((int)$cm->course !== $courseid) {
-                    $errors['cmid'] = 'Activity belongs to another course.';
+                    $errors['cmid'] = get_string('activitywrongcourse', 'local_slbridge');
                 }
             } catch (\Exception $e) {
-                $errors['cmid'] = 'Invalid Moodle activity.';
+                $errors['cmid'] = get_string('invalidstationactivity', 'local_slbridge');
             }
         }
 
         if (($data['assessment'] ?? '') === 'activity' && !$cmid) {
-            $errors['cmid'] = 'Select a Moodle activity.';
+            $errors['cmid'] = get_string('selectstationactivity', 'local_slbridge');
         }
 
         return $errors;

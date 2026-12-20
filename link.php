@@ -170,15 +170,15 @@ if ($links) {
 
     foreach ($links as $link) {
         $platform = $link->platform === 'secondlife'
-            ? 'Second Life'
+            ? get_string('worldsecondlife', 'local_slbridge')
             : ($link->platform === 'opensim'
-                ? 'OpenSimulator'
-                : 'Legacy connection');
+                ? get_string('worldopensim', 'local_slbridge')
+                : get_string('legacyconnection', 'local_slbridge'));
 
         $description = $link->avatarname .
             ' (' . $link->avataruuid . ')' .
             ' | ' . $platform .
-            ' | Grid: ' . $link->grid;
+            ' | ' . get_string('linkgridlabel', 'local_slbridge') . ' ' . $link->grid;
 
         echo html_writer::tag('p', s($description));
     }
@@ -242,8 +242,10 @@ if ($pending) {
 foreach ($pending as $ch) {
  $pendingdescription = $ch->avatarname .
      ' (' . $ch->avataruuid . ')' .
-     ' | Platform: ' . $ch->platform .
-     ' | Grid: ' . $ch->grid;
+     ' | ' . get_string('linkplatformlabel', 'local_slbridge') . ' ' . get_string(
+         ['secondlife' => 'worldsecondlife', 'opensim' => 'worldopensim'][$ch->platform] ?? 'legacyconnection', 'local_slbridge'
+     ) .
+     ' | ' . get_string('linkgridlabel', 'local_slbridge') . ' ' . $ch->grid;
 
  echo html_writer::tag(
      'p',

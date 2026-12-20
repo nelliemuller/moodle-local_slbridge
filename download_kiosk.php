@@ -35,7 +35,7 @@ $filename = __DIR__ . '/kiosk/slbridge_kiosk.lsl';
 
 if (!is_file($filename)) {
     throw new moodle_exception(
-        'The SLBridge kiosk script is not yet available.'
+        'kioskscriptunavailable', 'local_slbridge'
     );
 }
 

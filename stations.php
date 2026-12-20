@@ -136,7 +136,14 @@ foreach ($stations as $station) {
                  'rel' => 'noopener noreferrer']
             )
             : s($station->slurl),
-        s($station->assessment),
+        s(get_string(
+            [
+                'attendance' => 'assessmentattendance',
+                'automatic' => 'assessmentautomatic',
+                'activity' => 'assessmentactivity',
+            ][$station->assessment] ?? 'worldunknown',
+            'local_slbridge'
+        )),
         html_writer::link(
             new moodle_url('/local/slbridge/station_edit.php', [
                 'courseid' => $courseid,
@@ -148,7 +155,7 @@ foreach ($stations as $station) {
                 'courseid' => $courseid,
                 'stationid' => $station->id
             ]),
-            'Register Object'
+            get_string('registerobject', 'local_slbridge')
         )
     ];
 }
@@ -157,7 +164,7 @@ if ($stations) {
     echo html_writer::table($table);
 } else {
     echo $OUTPUT->notification(
-        'No learning stations have been configured.',
+        get_string('nostations', 'local_slbridge'),
         'info'
     );
 }

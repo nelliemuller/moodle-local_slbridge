@@ -34,7 +34,7 @@ final class credential_crypto {
         string $key
     ): string {
         if (strlen($key) !== SODIUM_CRYPTO_SECRETBOX_KEYBYTES) {
-            throw new \InvalidArgumentException('Invalid key');
+            throw new \InvalidArgumentException(get_string('cryptoinvalidkey', 'local_slbridge'));
         }
 
         $nonce = random_bytes(SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
@@ -51,7 +51,7 @@ final class credential_crypto {
         string $key
     ): string {
         if (strlen($key) !== SODIUM_CRYPTO_SECRETBOX_KEYBYTES) {
-            throw new \InvalidArgumentException('Invalid key');
+            throw new \InvalidArgumentException(get_string('cryptoinvalidkey', 'local_slbridge'));
         }
 
         $data = base64_decode($encoded, true);
@@ -60,7 +60,7 @@ final class credential_crypto {
             strlen($data) <
             SODIUM_CRYPTO_SECRETBOX_NONCEBYTES +
             SODIUM_CRYPTO_SECRETBOX_MACBYTES) {
-            throw new \RuntimeException('Invalid ciphertext');
+            throw new \RuntimeException(get_string('cryptoinvalidciphertext', 'local_slbridge'));
         }
 
         $nonce = substr(
@@ -76,7 +76,7 @@ final class credential_crypto {
         );
 
         if ($secret === false) {
-            throw new \RuntimeException('Decryption failed');
+            throw new \RuntimeException(get_string('cryptodecryptionfailed', 'local_slbridge'));
         }
 
         return $secret;

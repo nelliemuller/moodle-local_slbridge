@@ -29,19 +29,19 @@ require_once(__DIR__ . '/../../../config.php');
 
 try {
     if (!extension_loaded('sodium')) {
-        throw new RuntimeException('Sodium unavailable');
+        throw new RuntimeException(get_string('clisodiumunavailable', 'local_slbridge'));
     }
 
     $key = \local_slbridge\credential_key::get();
 
     if (strlen($key) !== SODIUM_CRYPTO_SECRETBOX_KEYBYTES) {
-        throw new RuntimeException('Invalid key length');
+        throw new RuntimeException(get_string('clikeylengthinvalid', 'local_slbridge'));
     }
 
-    echo "PASS: Sodium available\n";
-    echo "PASS: SLBridge encryption key configured\n";
-    echo "PASS: Encryption key length valid\n";
-    echo "Encryption key was not displayed.\n";
+    echo get_string('clisodiumpass', 'local_slbridge') . PHP_EOL;
+    echo get_string('clikeyconfigured', 'local_slbridge') . PHP_EOL;
+    echo get_string('clikeyvalid', 'local_slbridge') . PHP_EOL;
+    echo get_string('clikeynotdisplayed', 'local_slbridge') . PHP_EOL;
 
 } catch (Throwable $e) {
     fwrite(STDERR, "FAIL: " . $e->getMessage() . "\n");

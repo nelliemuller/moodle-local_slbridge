@@ -63,7 +63,7 @@ if (!$location ||
         $location['platform']
     )) {
     throw new invalid_parameter_exception(
-        'Invalid or disabled virtual world location'
+        get_string('disabledworldlocation', 'local_slbridge')
     );
 }
 
@@ -74,7 +74,7 @@ if (!in_array(
     true
 )) {
     throw new invalid_parameter_exception(
-        'Unsupported virtual world platform'
+        get_string('unsupportedplatform', 'local_slbridge')
     );
 }
 

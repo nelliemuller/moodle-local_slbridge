@@ -45,7 +45,7 @@ final class platform {
         if ($platform === self::SECOND_LIFE) {
             if ($grid !== '' && $grid !== 'agni') {
                 throw new \invalid_parameter_exception(
-                    'Invalid Second Life grid'
+                    get_string('invalidsecondlifegrid', 'local_slbridge')
                 );
             }
 
@@ -60,7 +60,7 @@ final class platform {
                     $grid
                 )) {
                 throw new \invalid_parameter_exception(
-                    'Invalid OpenSimulator grid'
+                    get_string('invalidopensimgrid', 'local_slbridge')
                 );
             }
 
@@ -68,7 +68,7 @@ final class platform {
         }
 
         throw new \invalid_parameter_exception(
-            'Unsupported virtual world platform'
+            get_string('unsupportedplatform', 'local_slbridge')
         );
     }
 }

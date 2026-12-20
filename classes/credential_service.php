@@ -55,7 +55,7 @@ final class credential_service {
 
         if (!empty($object->credentialenc)) {
             throw new \RuntimeException(
-                'Object already has a credential'
+                get_string('objectcredentialexists', 'local_slbridge')
             );
         }
 
@@ -68,7 +68,7 @@ final class credential_service {
 
         if (!$lock) {
             throw new \RuntimeException(
-                'Credential provisioning is busy'
+                get_string('credentialprovisionbusy', 'local_slbridge')
             );
         }
 
@@ -82,7 +82,7 @@ final class credential_service {
 
             if (!empty($current->credentialenc)) {
                 throw new \RuntimeException(
-                    'Object already has a credential'
+                    get_string('objectcredentialexists', 'local_slbridge')
                 );
             }
 

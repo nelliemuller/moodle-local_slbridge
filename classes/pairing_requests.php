@@ -39,7 +39,7 @@ final class pairing_requests {
 
         if ($stationid <= 0) {
             throw new \invalid_parameter_exception(
-                'Invalid station ID'
+                get_string('invalidstationid', 'local_slbridge')
             );
         }
 
@@ -84,7 +84,7 @@ final class pairing_requests {
 
         if (!$location) {
             throw new \invalid_parameter_exception(
-                'Invalid virtual world station location'
+                get_string('invalidstationlocation', 'local_slbridge')
             );
         }
 
@@ -98,7 +98,7 @@ final class pairing_requests {
             $platform
         )) {
             throw new \invalid_parameter_exception(
-                'Virtual world is not enabled in this course'
+                get_string('worlddisabledincourse', 'local_slbridge')
             );
         }
 

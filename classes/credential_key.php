@@ -34,7 +34,7 @@ final class credential_key {
 
         if (empty($CFG->slbridge_encryption_key)) {
             throw new \RuntimeException(
-                'SLBridge encryption key is not configured'
+                get_string('encryptionkeymissing', 'local_slbridge')
             );
         }
 
@@ -43,7 +43,7 @@ final class credential_key {
         if (!is_string($encoded) ||
             !preg_match('/^[a-f0-9]{64}$/i', $encoded)) {
             throw new \RuntimeException(
-                'Invalid SLBridge encryption key configuration'
+                get_string('encryptionkeyinvalid', 'local_slbridge')
             );
         }
 
@@ -52,7 +52,7 @@ final class credential_key {
         if ($key === false ||
             strlen($key) !== SODIUM_CRYPTO_SECRETBOX_KEYBYTES) {
             throw new \RuntimeException(
-                'Invalid SLBridge encryption key length'
+                get_string('encryptionkeylength', 'local_slbridge')
             );
         }
 

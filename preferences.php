@@ -75,7 +75,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' &&
 
     redirect(
         new moodle_url('/local/slbridge/preferences.php'),
-        'Avatar connection revoked.',
+        get_string('connectionrevoked', 'local_slbridge'),
         null,
         \core\output\notification::NOTIFY_SUCCESS
     );
@@ -118,7 +118,10 @@ if (!$links) {
 
     foreach ($links as $link) {
         $platform = !empty($link->platform)
-            ? $link->platform
+            ? get_string(
+                ['secondlife' => 'worldsecondlife', 'opensim' => 'worldopensim']
+                    [$link->platform] ?? 'legacyconnection', 'local_slbridge'
+            )
             : get_string('notavailable', 'local_slbridge');
 
         if (!empty($link->grid)) {

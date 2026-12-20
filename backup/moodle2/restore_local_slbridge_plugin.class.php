@@ -162,7 +162,7 @@ class restore_local_slbridge_plugin extends restore_local_plugin {
         ];
 
         if ($record->name === '') {
-            $record->name = 'Restored learning station';
+            $record->name = get_string('restoredstationname', 'local_slbridge');
         }
 
         $newid = $DB->insert_record(
@@ -258,8 +258,8 @@ class restore_local_slbridge_plugin extends restore_local_plugin {
                 );
 
                 if ($result !== GRADE_UPDATE_OK) {
-                    throw new \restore_step_exception(
-                        'slbridge_grade_restore_failed',
+                    throw new \moodle_exception(
+                        'graderestorefailed', 'local_slbridge', '',
                         $stationid
                     );
                 }
@@ -277,8 +277,8 @@ class restore_local_slbridge_plugin extends restore_local_plugin {
                 ]);
 
                 if (!$item) {
-                    throw new \restore_step_exception(
-                        'slbridge_grade_item_missing',
+                    throw new \moodle_exception(
+                        'restoredgradeitemmissing', 'local_slbridge', '',
                         $stationid
                     );
                 }

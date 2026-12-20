@@ -185,7 +185,7 @@ class kiosk_secret_setting extends \admin_setting_configpasswordunmask {
                 ]);
 
                 $html .= \html_writer::span(
-                    'I understand that replacing this key will disconnect kiosks using the previous key.'
+                    get_string('apikeyconfirmtext', 'local_slbridge')
                 );
 
                 $html .= \html_writer::end_tag('label');

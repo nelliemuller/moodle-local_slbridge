@@ -302,7 +302,7 @@ $copyscript = file_get_contents(
 
 if ($copyscript === false) {
     throw new \RuntimeException(
-        'Kiosk script template unavailable.'
+        get_string('kiosktemplateunavailable', 'local_slbridge')
     );
 }
 
@@ -384,7 +384,7 @@ if (!empty($configuredobjects)) {
 
         if (!preg_match('/^[a-f0-9]{64}$/D', $secret)) {
             throw new \RuntimeException(
-                'Invalid stored object credential.'
+                get_string('invalidstoredcredential', 'local_slbridge')
             );
         }
 
@@ -397,7 +397,7 @@ if (!empty($configuredobjects)) {
 
         if ($replacements !== 1) {
             throw new \RuntimeException(
-                'Kiosk credential placeholder unavailable.'
+                get_string('credentialplaceholdermissing', 'local_slbridge')
             );
         }
 

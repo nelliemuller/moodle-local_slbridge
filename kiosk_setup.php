@@ -113,7 +113,7 @@ if ($hassecret) {
         'confirmreplace',
         1,
         false,
-        'I understand that replacing the secret will disconnect kiosks using the previous secret.',
+        get_string('kiosksecretconfirmtext', 'local_slbridge'),
         ['class' => 'me-2']
     );
 
